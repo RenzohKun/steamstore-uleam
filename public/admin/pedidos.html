@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="es" data-bs-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gestión de Pedidos — Admin SteamStore ULEAM</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <link href="/css/style.css" rel="stylesheet" />
+</head>
+<body class="d-flex flex-column min-vh-100">
+  <nav class="navbar navbar-expand-xl sticky-top">
+    <div class="container-fluid px-lg-4">
+      <a class="navbar-brand d-flex align-items-center gap-2" href="/admin/dashboard.html">
+        <i class="bi bi-steam fs-4" style="color: var(--accent-cyan);"></i>
+        <span>SteamStore <span class="brand-accent">Admin</span></span>
+      </a>
+
+      <button class="navbar-toggler border-secondary" type="button" data-bs-toggle="collapse" data-bs-target="#navbarAdmin">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse" id="navbarAdmin">
+        <ul class="navbar-nav me-auto mb-2 mb-xl-0 ms-xl-3">
+          <li class="nav-item">
+            <a class="nav-link" href="/admin/dashboard.html"><i class="bi bi-speedometer2 me-1"></i>Dashboard</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link active fw-semibold text-white" href="/admin/pedidos.html">
+              <i class="bi bi-receipt me-1" style="color: var(--accent-cyan);"></i>Pedidos
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="/admin/productos.html"><i class="bi bi-controller me-1"></i>Productos</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="/admin/categorias.html"><i class="bi bi-tags me-1"></i>Categorías</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="/admin/zonas.html"><i class="bi bi-geo-alt me-1"></i>Zonas</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="/admin/usuarios.html"><i class="bi bi-people me-1"></i>Usuarios</a>
+          </li>
+        </ul>
+
+        <div class="d-flex flex-wrap align-items-center gap-2">
+          <span class="badge rounded-pill px-3 py-2 border border-secondary-subtle text-light" style="background: var(--bg-surface);">
+            <i class="bi bi-shield-lock me-1" style="color: var(--accent-cyan);"></i>
+            <span id="nav-usuario-nombre">Cargando...</span>
+          </span>
+          <a href="/catalogo.html" class="btn btn-outline-cyan btn-sm">
+            <i class="bi bi-shop me-1"></i>Volver a la Tienda
+          </a>
+          <button type="button" class="btn btn-outline-danger btn-sm" onclick="cerrarSesion()">
+            <i class="bi bi-box-arrow-right me-1"></i>Salir
+          </button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container py-4 flex-grow-1">
+    <div class="card p-4 mb-4">
+      <div class="row align-items-center g-3">
+        <div class="col-md-7">
+          <h1 class="h3 fw-bold mb-1">
+            <i class="bi bi-receipt me-2" style="color: var(--accent-cyan);"></i>Gestión de Pedidos
+          </h1>
+          <p class="text-muted small mb-0">
+            Asigna despachadores, verifica comprobantes y avanza estados siguiendo las transiciones válidas.
+          </p>
+        </div>
+        <div class="col-md-5">
+          <label for="filtro-estado" class="form-label small fw-semibold">Filtrar por estado</label>
+          <select id="filtro-estado" class="form-select">
+            <option value="todos">Todos los estados</option>
+            <option value="pendiente">Pendiente</option>
+            <option value="confirmado">Confirmado</option>
+            <option value="en_preparacion">Verificando Clave (en_preparacion)</option>
+            <option value="en_camino">En Entrega (en_camino)</option>
+            <option value="listo_para_retirar">Listo para Retiro (listo_para_retirar)</option>
+            <option value="entregado">Entregado</option>
+            <option value="cancelado">Cancelado</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div id="estado-carga" class="text-center py-5">
+      <div class="spinner-border text-info" role="status"></div>
+      <p class="text-muted mt-2 mb-0">Cargando pedidos y despachadores...</p>
+    </div>
+
+    <div id="lista-pedidos" class="row g-3 d-none"></div>
+  </main>
+
+  <!-- Modal Comprobante -->
+  <div class="modal fade" id="modalComprobante" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title h5 fw-bold">Comprobante de Transferencia</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body text-center">
+          <img id="modal-comprobante-img" src="" alt="Comprobante de transferencia" class="img-fluid rounded border border-secondary-subtle" />
+        </div>
+        <div class="modal-footer">
+          <a id="modal-comprobante-link" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-outline-cyan btn-sm">
+            <i class="bi bi-box-arrow-up-right me-1"></i>Abrir en nueva pestaña
+          </a>
+          <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cerrar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="/js/firebase-config.js"></script>
+  <script src="/js/auth.js"></script>
+  <script src="/js/db.js"></script>
+
+  <script>
+    let adminActual = null;
+    let todosPedidos = [];
+    let despachadores = [];
+
+    function escaparHtml(texto) {
+      const div = document.createElement("div");
+      div.textContent = texto ?? "";
+      return div.innerHTML;
+    }
+
+    function verComprobante(url) {
+      document.getElementById("modal-comprobante-img").src = url;
+      document.getElementById("modal-comprobante-link").href = url;
+      const modal = new bootstrap.Modal(document.getElementById("modalComprobante"));
+      modal.show();
+    }
+
+    function renderizarPedidos() {
+      const filtro = document.getElementById("filtro-estado").value;
+      const filtrados = filtro === "todos"
+        ? todosPedidos
+        : todosPedidos.filter((p) => p.estado === filtro);
+
+      const contenedor = document.getElementById("lista-pedidos");
+      contenedor.classList.remove("d-none");
+
+      if (filtrados.length === 0) {
+        contenedor.innerHTML = `
+          <div class="col-12">
+            <div class="card p-5 text-center">
+              <i class="bi bi-inbox fs-1 text-muted mb-2"></i>
+              <p class="text-muted mb-0">No hay pedidos para el filtro seleccionado.</p>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      contenedor.innerHTML = filtrados.map((p) => {
+        const idCorto = p.id.slice(0, 6).toUpperCase();
+        const etiqueta = ETIQUETAS_ESTADO[p.estado] || { texto: p.estado, clase: "bg-secondary" };
+        const pago = ESTRATEGIAS_PAGO[p.forma_pago]?.nombre || p.forma_pago || "No especificado";
+        const transiciones = TRANSICIONES_VALIDAS[p.estado] || [];
+        const opcionesDespachador = despachadores.map((d) => {
+          const nombreD = `${d.nombre || ""} ${d.apellido || ""}`.trim() || d.correo;
+          const selected = p.despachador_id === d.id ? "selected" : "";
+          return `<option value="${escaparHtml(d.id)}" ${selected}>${escaparHtml(nombreD)}</option>`;
+        }).join("");
+
+        const opcionesEstado = transiciones.map((estadoSig) => {
+          const lbl = ETIQUETAS_ESTADO[estadoSig]?.texto || estadoSig;
+          return `<option value="${escaparHtml(estadoSig)}">${escaparHtml(lbl)} (${escaparHtml(estadoSig)})</option>`;
+        }).join("");
+
+        const productosResumen = (p.detalles || [])
+          .map((d) => `${d.cantidad}x ${d.nombre_producto}`)
+          .join(", ");
+
+        return `
+          <div class="col-12">
+            <article class="card p-4">
+              <div class="row g-3 align-items-start">
+                <div class="col-lg-6">
+                  <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                    <h2 class="h5 fw-bold mb-0">#${escaparHtml(idCorto)}</h2>
+                    <span class="badge ${escaparHtml(etiqueta.clase)}">${escaparHtml(etiqueta.texto)}</span>
+                    <span class="badge bg-secondary">${p.tipo === "digital" ? "Digital" : "Campus ULEAM"}</span>
+                    <span class="fw-bold ms-auto" style="color: var(--accent-emerald);">$${Number(p.total || 0).toFixed(2)}</span>
+                  </div>
+
+                  <div class="small mb-2">
+                    <div><strong>Cliente:</strong> ${escaparHtml(p.cliente_nombre || "Estudiante")}</div>
+                    <div><strong>Entrega:</strong> ${escaparHtml(p.direccion_entrega || "—")}</div>
+                    <div><strong>Productos:</strong> <span class="text-muted">${escaparHtml(productosResumen || "—")}</span></div>
+                    <div><strong>Forma de pago:</strong> ${escaparHtml(pago)}</div>
+                    ${p.notas ? `<div class="text-info"><strong>Notas:</strong> ${escaparHtml(p.notas)}</div>` : ""}
+                  </div>
+
+                  <div class="d-flex flex-wrap gap-2">
+                    ${p.comprobante_url ? `
+                      <button type="button" class="btn btn-outline-info btn-sm" onclick="verComprobante('${escaparHtml(p.comprobante_url)}')">
+                        <i class="bi bi-image me-1"></i>Ver Comprobante
+                      </button>
+                    ` : ""}
+                    <a href="/pedido-detalle.html?id=${encodeURIComponent(p.id)}" class="btn btn-outline-cyan btn-sm">
+                      <i class="bi bi-eye me-1"></i>Ver Detalle
+                    </a>
+                  </div>
+                </div>
+
+                <div class="col-lg-6">
+                  <div class="p-3 rounded-3 border border-secondary-subtle" style="background: var(--bg-deep);">
+                    <div class="row g-2">
+                      <div class="col-sm-6">
+                        <label class="form-label small text-muted mb-1">Despachador asignado</label>
+                        <select id="desp-${escaparHtml(p.id)}" class="form-select form-select-sm" ${transiciones.length === 0 ? "disabled" : ""}>
+                          <option value="">Sin asignar</option>
+                          ${opcionesDespachador}
+                        </select>
+                      </div>
+
+                      <div class="col-sm-6">
+                        <label class="form-label small text-muted mb-1">Siguiente estado (State)</label>
+                        <select id="estado-${escaparHtml(p.id)}" class="form-select form-select-sm" ${transiciones.length === 0 ? "disabled" : ""}>
+                          ${transiciones.length > 0 ? opcionesEstado : `<option value="">Estado final (sin transiciones)</option>`}
+                        </select>
+                      </div>
+
+                      <div class="col-12">
+                        <input
+                          type="text"
+                          id="nota-${escaparHtml(p.id)}"
+                          class="form-control form-control-sm"
+                          placeholder="Nota de actualización (opcional)"
+                          ${transiciones.length === 0 ? "disabled" : ""}
+                        />
+                      </div>
+
+                      <div class="col-12 d-grid">
+                        <button
+                          type="button"
+                          class="btn btn-primary btn-sm"
+                          onclick="actualizarEstado('${escaparHtml(p.id)}')"
+                          ${transiciones.length === 0 ? "disabled" : ""}
+                        >
+                          <i class="bi bi-arrow-repeat me-1"></i>Actualizar Estado
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </article>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function actualizarEstado(pedidoId) {
+      const pedido = todosPedidos.find((p) => p.id === pedidoId);
+      if (!pedido) return;
+
+      const nuevoEstado = document.getElementById(`estado-${pedidoId}`).value;
+      const despachadorVal = document.getElementById(`desp-${pedidoId}`).value;
+      const nota = document.getElementById(`nota-${pedidoId}`).value.trim();
+
+      if (!nuevoEstado) {
+        mostrarToast("Este pedido ya se encuentra en un estado final.", "info");
+        return;
+      }
+
+      try {
+        await cambiarEstadoPedido(
+          pedido.id,
+          pedido,
+          nuevoEstado,
+          adminActual.uid,
+          nota || `Actualizado por administrador a ${nuevoEstado}`,
+          { despachador_id: despachadorVal || null }
+        );
+        mostrarToast(`Pedido #${pedidoId.slice(0, 6).toUpperCase()} actualizado a "${nuevoEstado}".`, "success");
+        await cargarDatos();
+      } catch (error) {
+        mostrarToast(error.message || "Error al actualizar el pedido.", "danger");
+      }
+    }
+
+    async function cargarDatos() {
+      const estadoCarga = document.getElementById("estado-carga");
+      estadoCarga.classList.remove("d-none");
+      document.getElementById("lista-pedidos").classList.add("d-none");
+
+      try {
+        const [pedidos, usuarios] = await Promise.all([
+          listarTodosPedidos(),
+          listarUsuarios()
+        ]);
+        todosPedidos = pedidos;
+        despachadores = usuarios.filter((u) => u.rol === "despachador" && u.activo !== false);
+        estadoCarga.classList.add("d-none");
+        renderizarPedidos();
+      } catch (error) {
+        estadoCarga.innerHTML = `
+          <div class="alert alert-danger d-inline-block">
+            <i class="bi bi-exclamation-triangle me-2"></i>Error al cargar pedidos: ${escaparHtml(error.message)}
+          </div>
+        `;
+      }
+    }
+
+    async function iniciarPagina(usuario) {
+      adminActual = usuario;
+      document.getElementById("filtro-estado").addEventListener("change", renderizarPedidos);
+      await cargarDatos();
+    }
+
+    protegerPagina(["administrador"]);
+  </script>
+</body>
+</html>

@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="es" data-bs-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gestión de Productos — Admin SteamStore ULEAM</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <link href="/css/style.css" rel="stylesheet" />
+</head>
+<body class="d-flex flex-column min-vh-100">
+  <nav class="navbar navbar-expand-xl sticky-top">
+    <div class="container-fluid px-lg-4">
+      <a class="navbar-brand d-flex align-items-center gap-2" href="/admin/dashboard.html">
+        <i class="bi bi-steam fs-4" style="color: var(--accent-cyan);"></i>
+        <span>SteamStore <span class="brand-accent">Admin</span></span>
+      </a>
+
+      <button class="navbar-toggler border-secondary" type="button" data-bs-toggle="collapse" data-bs-target="#navbarAdmin">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse" id="navbarAdmin">
+        <ul class="navbar-nav me-auto mb-2 mb-xl-0 ms-xl-3">
+          <li class="nav-item">
+            <a class="nav-link" href="/admin/dashboard.html"><i class="bi bi-speedometer2 me-1"></i>Dashboard</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="/admin/pedidos.html"><i class="bi bi-receipt me-1"></i>Pedidos</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link active fw-semibold text-white" href="/admin/productos.html">
+              <i class="bi bi-controller me-1" style="color: var(--accent-cyan);"></i>Productos
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="/admin/categorias.html"><i class="bi bi-tags me-1"></i>Categorías</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="/admin/zonas.html"><i class="bi bi-geo-alt me-1"></i>Zonas</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="/admin/usuarios.html"><i class="bi bi-people me-1"></i>Usuarios</a>
+          </li>
+        </ul>
+
+        <div class="d-flex flex-wrap align-items-center gap-2">
+          <span class="badge rounded-pill px-3 py-2 border border-secondary-subtle text-light" style="background: var(--bg-surface);">
+            <i class="bi bi-shield-lock me-1" style="color: var(--accent-cyan);"></i>
+            <span id="nav-usuario-nombre">Cargando...</span>
+          </span>
+          <a href="/catalogo.html" class="btn btn-outline-cyan btn-sm">
+            <i class="bi bi-shop me-1"></i>Volver a la Tienda
+          </a>
+          <button type="button" class="btn btn-outline-danger btn-sm" onclick="cerrarSesion()">
+            <i class="bi bi-box-arrow-right me-1"></i>Salir
+          </button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container py-4 flex-grow-1">
+    <div class="row g-4">
+      <!-- Formulario de producto -->
+      <div class="col-lg-4">
+        <div class="card p-4">
+          <h1 id="titulo-form" class="h5 fw-bold mb-3">
+            <i class="bi bi-plus-circle me-2" style="color: var(--accent-cyan);"></i>Nuevo Juego / Producto
+          </h1>
+
+          <form id="form-producto" novalidate>
+            <input type="hidden" id="prod-id" />
+            <input type="hidden" id="prod-imagen-actual" />
+
+            <div class="mb-3">
+              <label for="prod-nombre" class="form-label small fw-semibold">Nombre del juego / producto</label>
+              <input type="text" id="prod-nombre" class="form-control" placeholder="Ej. Elden Ring Steam Key" required />
+            </div>
+
+            <div class="mb-3">
+              <label for="prod-categoria" class="form-label small fw-semibold">Categoría</label>
+              <select id="prod-categoria" class="form-select" required></select>
+            </div>
+
+            <div class="row g-2 mb-3">
+              <div class="col-6">
+                <label for="prod-precio" class="form-label small fw-semibold">Precio USD</label>
+                <input type="number" id="prod-precio" class="form-control" step="0.01" min="0" placeholder="19.99" required />
+              </div>
+              <div class="col-6">
+                <label for="prod-stock" class="form-label small fw-semibold">Stock actual</label>
+                <input type="number" id="prod-stock" class="form-control" step="1" min="0" placeholder="10" required />
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label for="prod-unidad" class="form-label small fw-semibold">Unidad / Formato</label>
+              <input type="text" id="prod-unidad" class="form-control" placeholder="Clave Steam / Gift Card / Cuenta" value="Clave Steam" required />
+            </div>
+
+            <div class="mb-3">
+              <label for="prod-descripcion" class="form-label small fw-semibold">Descripción breve (opcional)</label>
+              <textarea id="prod-descripcion" class="form-control" rows="2" placeholder="Región Global, activación inmediata..."></textarea>
+            </div>
+
+            <div class="mb-3">
+              <label for="prod-imagen" class="form-label small fw-semibold">Portada (Cloudinary)</label>
+              <input type="file" id="prod-imagen" accept="image/*" class="form-control" />
+              <div id="preview-imagen-actual" class="mt-2 d-none">
+                <img id="img-preview-edit" src="" alt="Portada actual" class="rounded border border-secondary-subtle" style="max-height: 90px;" />
+              </div>
+            </div>
+
+            <div class="form-check form-switch mb-4">
+              <input class="form-check-input" type="checkbox" id="prod-activo" checked />
+              <label class="form-check-label small" for="prod-activo">Producto activo en catálogo</label>
+            </div>
+
+            <div class="d-grid gap-2">
+              <button type="submit" id="btn-guardar-prod" class="btn btn-primary">
+                <i class="bi bi-save me-1"></i>Guardar Producto
+              </button>
+              <button type="button" id="btn-cancelar-edit" class="btn btn-outline-secondary btn-sm d-none" onclick="limpiarFormulario()">
+                Cancelar edición
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Tabla de productos -->
+      <div class="col-lg-8">
+        <div class="card p-4">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="h5 fw-bold mb-0">
+              <i class="bi bi-collection me-2" style="color: var(--accent-emerald);"></i>Catálogo Completo
+            </h2>
+            <span id="contador-productos" class="badge bg-indigo">0 productos</span>
+          </div>
+
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead>
+                <tr class="text-muted small text-uppercase">
+                  <th>Producto</th>
+                  <th>Categoría</th>
+                  <th class="text-end">Precio</th>
+                  <th class="text-center">Stock</th>
+                  <th class="text-center">Estado</th>
+                  <th class="text-end">Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-productos">
+                <tr>
+                  <td colspan="6" class="text-center py-4 text-muted">Cargando productos...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="/js/firebase-config.js"></script>
+  <script src="/js/auth.js"></script>
+  <script src="/js/db.js"></script>
+
+  <script>
+    let productosCache = [];
+    let categoriasCache = [];
+
+    function escaparHtml(texto) {
+      const div = document.createElement("div");
+      div.textContent = texto ?? "";
+      return div.innerHTML;
+    }
+
+    function obtenerNombreCategoria(prod) {
+      if (prod.categoria_nombre) return prod.categoria_nombre;
+      const cat = categoriasCache.find((c) => c.id === prod.categoria_id);
+      return cat ? cat.nombre : (prod.categoria || "Sin categoría");
+    }
+
+    function limpiarFormulario() {
+      document.getElementById("form-producto").reset();
+      document.getElementById("prod-id").value = "";
+      document.getElementById("prod-imagen-actual").value = "";
+      document.getElementById("prod-unidad").value = "Clave Steam";
+      document.getElementById("prod-activo").checked = true;
+      document.getElementById("preview-imagen-actual").classList.add("d-none");
+      document.getElementById("btn-cancelar-edit").classList.add("d-none");
+      document.getElementById("titulo-form").innerHTML =
+        '<i class="bi bi-plus-circle me-2" style="color: var(--accent-cyan);"></i>Nuevo Juego / Producto';
+    }
+
+    function editarProducto(id) {
+      const p = productosCache.find((item) => item.id === id);
+      if (!p) return;
+
+      document.getElementById("prod-id").value = p.id;
+      document.getElementById("prod-nombre").value = p.nombre || "";
+      document.getElementById("prod-categoria").value = p.categoria_id || "";
+      document.getElementById("prod-precio").value = Number(p.precio || 0);
+      document.getElementById("prod-stock").value = Number(p.stock_actual || 0);
+      document.getElementById("prod-unidad").value = p.unidad || "Clave Steam";
+      document.getElementById("prod-descripcion").value = p.descripcion || "";
+      document.getElementById("prod-activo").checked = p.activo !== false;
+      document.getElementById("prod-imagen").value = "";
+      document.getElementById("prod-imagen-actual").value = p.imagen_url || "";
+
+      if (p.imagen_url) {
+        document.getElementById("img-preview-edit").src = p.imagen_url;
+        document.getElementById("preview-imagen-actual").classList.remove("d-none");
+      } else {
+        document.getElementById("preview-imagen-actual").classList.add("d-none");
+      }
+
+      document.getElementById("btn-cancelar-edit").classList.remove("d-none");
+      document.getElementById("titulo-form").innerHTML =
+        '<i class="bi bi-pencil-square me-2" style="color: var(--accent-cyan);"></i>Editar Producto';
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    async function toggleEstadoProducto(id) {
+      const p = productosCache.find((item) => item.id === id);
+      if (!p) return;
+      const nuevoEstado = !(p.activo !== false);
+      try {
+        await guardarProducto(id, { activo: nuevoEstado });
+        mostrarToast(`Producto ${nuevoEstado ? "activado" : "desactivado"}.`, "success");
+        await cargarProductos();
+      } catch (error) {
+        mostrarToast(error.message || "Error al cambiar estado del producto.", "danger");
+      }
+    }
+
+    function renderizarTabla() {
+      const tbody = document.getElementById("tbody-productos");
+      document.getElementById("contador-productos").textContent = `${productosCache.length} productos`;
+
+      if (productosCache.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="text-center py-4 text-muted">No hay productos registrados.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = productosCache.map((p) => {
+        const stock = Number(p.stock_actual || 0);
+        const activo = p.activo !== false;
+        const alertaStock = stock < 5
+          ? `<span class="badge bg-danger" title="Stock bajo"><i class="bi bi-exclamation-triangle me-1"></i>${stock}</span>`
+          : `<span class="badge bg-teal">${stock}</span>`;
+
+        const thumb = p.imagen_url
+          ? `<img src="${escaparHtml(p.imagen_url)}" alt="${escaparHtml(p.nombre)}" class="cart-item-img" />`
+          : `<div class="cart-item-img d-flex align-items-center justify-content-center" style="background: var(--bg-deep);">
+               <i class="bi bi-controller" style="color: var(--accent-cyan);"></i>
+             </div>`;
+
+        return `
+          <tr>
+            <td>
+              <div class="d-flex align-items-center gap-2">
+                ${thumb}
+                <div>
+                  <div class="fw-semibold">${escaparHtml(p.nombre)}</div>
+                  <div class="text-muted small">${escaparHtml(p.unidad || "Clave Steam")}</div>
+                </div>
+              </div>
+            </td>
+            <td class="small">${escaparHtml(obtenerNombreCategoria(p))}</td>
+            <td class="text-end fw-semibold" style="color: var(--accent-emerald);">$${Number(p.precio || 0).toFixed(2)}</td>
+            <td class="text-center">${alertaStock}</td>
+            <td class="text-center">
+              <span class="badge ${activo ? "bg-success" : "bg-secondary"}">${activo ? "Activo" : "Inactivo"}</span>
+            </td>
+            <td class="text-end">
+              <div class="btn-group btn-group-sm">
+                <button type="button" class="btn btn-outline-cyan" onclick="editarProducto('${escaparHtml(p.id)}')" title="Editar">
+                  <i class="bi bi-pencil"></i>
+                </button>
+                <button type="button" class="btn ${activo ? "btn-outline-warning" : "btn-outline-success"}" onclick="toggleEstadoProducto('${escaparHtml(p.id)}')" title="${activo ? "Desactivar" : "Activar"}">
+                  <i class="bi ${activo ? "bi-eye-slash" : "bi-check-circle"}"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    async function cargarProductos() {
+      productosCache = await listarProductos(false);
+      renderizarTabla();
+    }
+
+    document.getElementById("form-producto").addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const id = document.getElementById("prod-id").value || null;
+      const nombre = document.getElementById("prod-nombre").value.trim();
+      const categoria_id = document.getElementById("prod-categoria").value;
+      const precio = parseFloat(document.getElementById("prod-precio").value);
+      const stock_actual = parseInt(document.getElementById("prod-stock").value, 10);
+      const unidad = document.getElementById("prod-unidad").value.trim();
+      const descripcion = document.getElementById("prod-descripcion").value.trim();
+      const activo = document.getElementById("prod-activo").checked;
+      const archivo = document.getElementById("prod-imagen").files[0] || null;
+      let imagen_url = document.getElementById("prod-imagen-actual").value || null;
+
+      if (!nombre || !categoria_id || isNaN(precio) || isNaN(stock_actual) || !unidad) {
+        mostrarToast("Completa todos los campos obligatorios del producto.", "warning");
+        return;
+      }
+
+      const catObj = categoriasCache.find((c) => c.id === categoria_id);
+      const btn = document.getElementById("btn-guardar-prod");
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Guardando...';
+
+      try {
+        if (archivo) {
+          imagen_url = await subirImagen(archivo, "productos");
+        }
+
+        await guardarProducto(id, {
+          nombre,
+          categoria_id,
+          categoria_nombre: catObj ? catObj.nombre : "",
+          precio: Number(precio.toFixed(2)),
+          stock_actual,
+          unidad,
+          descripcion,
+          imagen_url,
+          activo
+        });
+
+        mostrarToast(id ? "Producto actualizado correctamente." : "Producto creado correctamente.", "success");
+        limpiarFormulario();
+        await cargarProductos();
+      } catch (error) {
+        mostrarToast(error.message || "Error al guardar producto.", "danger");
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="bi bi-save me-1"></i>Guardar Producto';
+      }
+    });
+
+    async function iniciarPagina(usuario) {
+      try {
+        categoriasCache = await listarCategorias(false);
+        const selectCat = document.getElementById("prod-categoria");
+        selectCat.innerHTML = '<option value="">Seleccionar categoría...</option>';
+        categoriasCache.forEach((c) => {
+          const opt = document.createElement("option");
+          opt.value = c.id;
+          opt.textContent = c.activo === false ? `${c.nombre} (Inactiva)` : c.nombre;
+          selectCat.appendChild(opt);
+        });
+        await cargarProductos();
+      } catch (error) {
+        mostrarToast("Error al cargar datos del catálogo.", "danger");
+      }
+    }
+
+    protegerPagina(["administrador"]);
+  </script>
+</body>
+</html>

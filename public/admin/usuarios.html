@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="es" data-bs-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gestión de Usuarios — Admin SteamStore ULEAM</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <link href="/css/style.css" rel="stylesheet" />
+</head>
+<body class="d-flex flex-column min-vh-100">
+  <nav class="navbar navbar-expand-xl sticky-top">
+    <div class="container-fluid px-lg-4">
+      <a class="navbar-brand d-flex align-items-center gap-2" href="/admin/dashboard.html">
+        <i class="bi bi-steam fs-4" style="color: var(--accent-cyan);"></i>
+        <span>SteamStore <span class="brand-accent">Admin</span></span>
+      </a>
+
+      <button class="navbar-toggler border-secondary" type="button" data-bs-toggle="collapse" data-bs-target="#navbarAdmin">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse" id="navbarAdmin">
+        <ul class="navbar-nav me-auto mb-2 mb-xl-0 ms-xl-3">
+          <li class="nav-item">
+            <a class="nav-link" href="/admin/dashboard.html"><i class="bi bi-speedometer2 me-1"></i>Dashboard</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="/admin/pedidos.html"><i class="bi bi-receipt me-1"></i>Pedidos</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="/admin/productos.html"><i class="bi bi-controller me-1"></i>Productos</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="/admin/categorias.html"><i class="bi bi-tags me-1"></i>Categorías</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="/admin/zonas.html"><i class="bi bi-geo-alt me-1"></i>Zonas</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link active fw-semibold text-white" href="/admin/usuarios.html">
+              <i class="bi bi-people me-1" style="color: var(--accent-cyan);"></i>Usuarios
+            </a>
+          </li>
+        </ul>
+
+        <div class="d-flex flex-wrap align-items-center gap-2">
+          <span class="badge rounded-pill px-3 py-2 border border-secondary-subtle text-light" style="background: var(--bg-surface);">
+            <i class="bi bi-shield-lock me-1" style="color: var(--accent-cyan);"></i>
+            <span id="nav-usuario-nombre">Cargando...</span>
+          </span>
+          <a href="/catalogo.html" class="btn btn-outline-cyan btn-sm">
+            <i class="bi bi-shop me-1"></i>Volver a la Tienda
+          </a>
+          <button type="button" class="btn btn-outline-danger btn-sm" onclick="cerrarSesion()">
+            <i class="bi bi-box-arrow-right me-1"></i>Salir
+          </button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container py-4 flex-grow-1">
+    <div class="row g-4">
+      <!-- Formulario Nuevo Usuario / Despachador -->
+      <div class="col-lg-4">
+        <div class="card p-4">
+          <h1 class="h5 fw-bold mb-3">
+            <i class="bi bi-person-plus me-2" style="color: var(--accent-emerald);"></i>+ Nuevo Usuario / Despachador
+          </h1>
+
+          <form id="form-nuevo-usuario" novalidate>
+            <div class="mb-3">
+              <label for="usr-nombre" class="form-label small fw-semibold">Nombre</label>
+              <input type="text" id="usr-nombre" class="form-control" placeholder="Ej. Carlos" required />
+            </div>
+
+            <div class="mb-3">
+              <label for="usr-apellido" class="form-label small fw-semibold">Apellido</label>
+              <input type="text" id="usr-apellido" class="form-control" placeholder="Ej. Mendoza" required />
+            </div>
+
+            <div class="mb-3">
+              <label for="usr-correo" class="form-label small fw-semibold">Correo institucional</label>
+              <input type="email" id="usr-correo" class="form-control" placeholder="usuario@live.uleam.edu.ec" required />
+              <div class="form-text">Dominios aceptados: @live.uleam.edu.ec o @uleam.edu.ec.</div>
+            </div>
+
+            <div class="mb-3">
+              <label for="usr-password" class="form-label small fw-semibold">Contraseña temporal</label>
+              <input type="password" id="usr-password" class="form-control" placeholder="Mínimo 6 caracteres" minlength="6" required />
+            </div>
+
+            <div class="mb-4">
+              <label for="usr-rol" class="form-label small fw-semibold">Rol asignado</label>
+              <select id="usr-rol" class="form-select">
+                <option value="despachador">Despachador</option>
+                <option value="cliente">Cliente</option>
+                <option value="administrador">Administrador</option>
+              </select>
+            </div>
+
+            <button type="submit" id="btn-crear-usr" class="btn btn-success w-100">
+              <i class="bi bi-person-check me-1"></i>Crear Usuario
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Tabla de usuarios -->
+      <div class="col-lg-8">
+        <div class="card p-4">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="h5 fw-bold mb-0">
+              <i class="bi bi-people me-2" style="color: var(--accent-cyan);"></i>Cuentas Registradas
+            </h2>
+            <span id="contador-usuarios" class="badge bg-indigo">0 usuarios</span>
+          </div>
+
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead>
+                <tr class="text-muted small text-uppercase">
+                  <th>Usuario</th>
+                  <th>Correo</th>
+                  <th>Rol</th>
+                  <th class="text-center">Estado</th>
+                  <th class="text-end">Acción</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-usuarios">
+                <tr><td colspan="5" class="text-center py-4 text-muted">Cargando usuarios...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="/js/firebase-config.js"></script>
+  <script src="/js/auth.js"></script>
+  <script src="/js/db.js"></script>
+
+  <script>
+    let usuariosCache = [];
+
+    function escaparHtml(texto) {
+      const div = document.createElement("div");
+      div.textContent = texto ?? "";
+      return div.innerHTML;
+    }
+
+    async function cambiarRolUsuario(uid, nuevoRol) {
+      try {
+        await actualizarUsuarioDB(uid, { rol: nuevoRol });
+        mostrarToast(`Rol actualizado a "${nuevoRol}".`, "success");
+        await cargarUsuarios();
+      } catch (error) {
+        mostrarToast(error.message || "Error al cambiar el rol.", "danger");
+      }
+    }
+
+    async function toggleEstadoUsuario(uid) {
+      const u = usuariosCache.find((item) => item.id === uid);
+      if (!u) return;
+      const nuevoEstado = !(u.activo !== false);
+      try {
+        await actualizarUsuarioDB(uid, { activo: nuevoEstado });
+        mostrarToast(`Cuenta ${nuevoEstado ? "activada" : "desactivada"}.`, "success");
+        await cargarUsuarios();
+      } catch (error) {
+        mostrarToast(error.message || "Error al actualizar estado.", "danger");
+      }
+    }
+
+    function renderizarTabla() {
+      const tbody = document.getElementById("tbody-usuarios");
+      document.getElementById("contador-usuarios").textContent = `${usuariosCache.length} usuarios`;
+
+      if (usuariosCache.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="text-center py-4 text-muted">No hay usuarios registrados.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = usuariosCache.map((u) => {
+        const nombreCompleto = `${u.nombre || ""} ${u.apellido || ""}`.trim() || "Sin nombre";
+        const activo = u.activo !== false;
+        const rol = u.rol || "cliente";
+
+        return `
+          <tr>
+            <td class="fw-semibold">${escaparHtml(nombreCompleto)}</td>
+            <td class="small text-muted">${escaparHtml(u.correo)}</td>
+            <td>
+              <select
+                class="form-select form-select-sm"
+                style="min-width: 140px;"
+                onchange="cambiarRolUsuario('${escaparHtml(u.id)}', this.value)"
+              >
+                <option value="cliente" ${rol === "cliente" ? "selected" : ""}>cliente</option>
+                <option value="despachador" ${rol === "despachador" ? "selected" : ""}>despachador</option>
+                <option value="administrador" ${rol === "administrador" ? "selected" : ""}>administrador</option>
+              </select>
+            </td>
+            <td class="text-center">
+              <span class="badge ${activo ? "bg-success" : "bg-secondary"}">${activo ? "Activo" : "Inactivo"}</span>
+            </td>
+            <td class="text-end">
+              <button
+                type="button"
+                class="btn btn-sm ${activo ? "btn-outline-warning" : "btn-outline-success"}"
+                onclick="toggleEstadoUsuario('${escaparHtml(u.id)}')"
+              >
+                <i class="bi ${activo ? "bi-person-slash" : "bi-person-check"} me-1"></i>${activo ? "Desactivar" : "Activar"}
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    async function cargarUsuarios() {
+      usuariosCache = await listarUsuarios();
+      usuariosCache.sort((a, b) => (a.nombre || "").localeCompare(b.nombre || ""));
+      renderizarTabla();
+    }
+
+    document.getElementById("form-nuevo-usuario").addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const nombre = document.getElementById("usr-nombre").value.trim();
+      const apellido = document.getElementById("usr-apellido").value.trim();
+      const correo = document.getElementById("usr-correo").value.trim().toLowerCase();
+      const password = document.getElementById("usr-password").value;
+      const rol = document.getElementById("usr-rol").value;
+
+      if (!nombre || !apellido || !correo || !password) {
+        mostrarToast("Completa todos los campos del nuevo usuario.", "warning");
+        return;
+      }
+
+      if (!esCorreoInstitucional(correo)) {
+        mostrarToast("Solo se permiten correos institucionales @live.uleam.edu.ec o @uleam.edu.ec", "warning");
+        return;
+      }
+
+      if (password.length < 6) {
+        mostrarToast("La contraseña temporal debe tener al menos 6 caracteres.", "warning");
+        return;
+      }
+
+      const btn = document.getElementById("btn-crear-usr");
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Creando usuario...';
+
+      try {
+        const secondaryApp =
+          firebase.apps.find((a) => a.name === "Secondary") ||
+          firebase.initializeApp(firebaseConfig, "Secondary");
+
+        const cred = await secondaryApp.auth().createUserWithEmailAndPassword(correo, password);
+        await crearUsuarioDB(cred.user.uid, { nombre, apellido, correo, rol });
+        await secondaryApp.auth().signOut();
+
+        mostrarToast(`Usuario ${nombre} ${apellido} (${rol}) creado sin cerrar tu sesión.`, "success");
+        document.getElementById("form-nuevo-usuario").reset();
+        await cargarUsuarios();
+      } catch (error) {
+        let mensaje = error.message || "Error al crear el usuario.";
+        if (error.code === "auth/email-already-in-use") {
+          mensaje = "Este correo ya está registrado en Firebase Auth.";
+        }
+        mostrarToast(mensaje, "danger");
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="bi bi-person-check me-1"></i>Crear Usuario';
+      }
+    });
+
+    async function iniciarPagina(usuario) {
+      await cargarUsuarios();
+    }
+
+    protegerPagina(["administrador"]);
+  </script>
+</body>
+</html>

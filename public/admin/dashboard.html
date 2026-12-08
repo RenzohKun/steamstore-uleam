@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="es" data-bs-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panel Admin — SteamStore ULEAM</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <link href="/css/style.css" rel="stylesheet" />
+</head>
+<body class="d-flex flex-column min-vh-100">
+  <nav class="navbar navbar-expand-xl sticky-top">
+    <div class="container-fluid px-lg-4">
+      <a class="navbar-brand d-flex align-items-center gap-2" href="/admin/dashboard.html">
+        <i class="bi bi-steam fs-4" style="color: var(--accent-cyan);"></i>
+        <span>SteamStore <span class="brand-accent">Admin</span></span>
+      </a>
+
+      <button class="navbar-toggler border-secondary" type="button" data-bs-toggle="collapse" data-bs-target="#navbarAdmin">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse" id="navbarAdmin">
+        <ul class="navbar-nav me-auto mb-2 mb-xl-0 ms-xl-3">
+          <li class="nav-item">
+            <a class="nav-link active fw-semibold text-white" href="/admin/dashboard.html">
+              <i class="bi bi-speedometer2 me-1" style="color: var(--accent-cyan);"></i>Dashboard
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="/admin/pedidos.html"><i class="bi bi-receipt me-1"></i>Pedidos</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="/admin/productos.html"><i class="bi bi-controller me-1"></i>Productos</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="/admin/categorias.html"><i class="bi bi-tags me-1"></i>Categorías</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="/admin/zonas.html"><i class="bi bi-geo-alt me-1"></i>Zonas</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="/admin/usuarios.html"><i class="bi bi-people me-1"></i>Usuarios</a>
+          </li>
+        </ul>
+
+        <div class="d-flex flex-wrap align-items-center gap-2">
+          <span class="badge rounded-pill px-3 py-2 border border-secondary-subtle text-light" style="background: var(--bg-surface);">
+            <i class="bi bi-shield-lock me-1" style="color: var(--accent-cyan);"></i>
+            <span id="nav-usuario-nombre">Cargando...</span>
+          </span>
+          <a href="/catalogo.html" class="btn btn-outline-cyan btn-sm">
+            <i class="bi bi-shop me-1"></i>Volver a la Tienda
+          </a>
+          <button type="button" class="btn btn-outline-danger btn-sm" onclick="cerrarSesion()">
+            <i class="bi bi-box-arrow-right me-1"></i>Salir
+          </button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container py-4 flex-grow-1">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+      <div>
+        <h1 class="h3 fw-bold mb-1">Panel de Control Administrativo</h1>
+        <p class="text-muted small mb-0">Resumen general de ventas, catálogo y pedidos de SteamStore ULEAM.</p>
+      </div>
+      <a href="/admin/pedidos.html" class="btn btn-primary btn-sm">
+        <i class="bi bi-kanban me-1"></i>Gestionar Pedidos
+      </a>
+    </div>
+
+    <div id="estado-carga" class="text-center py-5">
+      <div class="spinner-border text-info" role="status"></div>
+      <p class="text-muted mt-2 mb-0">Cargando métricas del sistema...</p>
+    </div>
+
+    <div id="contenido-dashboard" class="d-none">
+      <!-- KPIs -->
+      <div class="row g-3 mb-4">
+        <div class="col-12 col-sm-6 col-xl-3">
+          <div class="card p-3 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="text-muted small fw-semibold">Total de Pedidos</span>
+              <i class="bi bi-bag-check fs-4" style="color: var(--accent-cyan);"></i>
+            </div>
+            <div id="kpi-total-pedidos" class="h2 fw-bold mb-0">0</div>
+          </div>
+        </div>
+
+        <div class="col-12 col-sm-6 col-xl-3">
+          <div class="card p-3 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="text-muted small fw-semibold">Ingresos Confirmados / Entregados</span>
+              <i class="bi bi-currency-dollar fs-4" style="color: var(--accent-emerald);"></i>
+            </div>
+            <div id="kpi-ingresos" class="h2 fw-bold mb-0" style="color: var(--accent-emerald);">$0.00</div>
+          </div>
+        </div>
+
+        <div class="col-12 col-sm-6 col-xl-3">
+          <div class="card p-3 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="text-muted small fw-semibold">Juegos Activos en Catálogo</span>
+              <i class="bi bi-controller fs-4" style="color: var(--accent-indigo);"></i>
+            </div>
+            <div id="kpi-juegos-activos" class="h2 fw-bold mb-0">0</div>
+            <div id="kpi-usuarios-info" class="text-muted small mt-1">0 usuarios registrados</div>
+          </div>
+        </div>
+
+        <div class="col-12 col-sm-6 col-xl-3">
+          <div class="card p-3 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="text-muted small fw-semibold">Pedidos Pendientes de Atención</span>
+              <i class="bi bi-hourglass-split fs-4 text-warning"></i>
+            </div>
+            <div id="kpi-pendientes" class="h2 fw-bold mb-0 text-warning">0</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Últimos 8 pedidos recientes -->
+      <div class="card p-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+          <h2 class="h5 fw-bold mb-0">
+            <i class="bi bi-clock-history me-2" style="color: var(--accent-cyan);"></i>Últimos 8 Pedidos Recientes
+          </h2>
+          <a href="/admin/pedidos.html" class="btn btn-outline-cyan btn-sm">
+            Ver todos los pedidos <i class="bi bi-arrow-right ms-1"></i>
+          </a>
+        </div>
+
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead>
+              <tr class="text-muted small text-uppercase">
+                <th>ID</th>
+                <th>Cliente</th>
+                <th>Fecha</th>
+                <th>Modalidad</th>
+                <th>Pago</th>
+                <th class="text-end">Total</th>
+                <th class="text-center">Estado</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-recientes"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="/js/firebase-config.js"></script>
+  <script src="/js/auth.js"></script>
+  <script src="/js/db.js"></script>
+
+  <script>
+    function escaparHtml(texto) {
+      const div = document.createElement("div");
+      div.textContent = texto ?? "";
+      return div.innerHTML;
+    }
+
+    function formatearFecha(pedido) {
+      let d = null;
+      if (pedido.created_at && typeof pedido.created_at.toDate === "function") {
+        d = pedido.created_at.toDate();
+      } else if (pedido.historial?.[0]?.fecha) {
+        d = new Date(pedido.historial[0].fecha);
+      }
+      if (!d || isNaN(d.getTime())) return "—";
+      return d.toLocaleString("es-EC", { dateStyle: "short", timeStyle: "short" });
+    }
+
+    async function iniciarPagina(usuario) {
+      const estadoCarga = document.getElementById("estado-carga");
+      const contenido = document.getElementById("contenido-dashboard");
+
+      try {
+        const [pedidos, productos, usuarios] = await Promise.all([
+          listarTodosPedidos(),
+          listarProductos(false),
+          listarUsuarios()
+        ]);
+
+        const totalPedidos = pedidos.length;
+        const estadosConIngreso = ["confirmado", "en_preparacion", "en_camino", "listo_para_retirar", "entregado"];
+        const ingresosConfirmados = pedidos
+          .filter((p) => estadosConIngreso.includes(p.estado))
+          .reduce((acc, p) => acc + Number(p.total || 0), 0);
+        const juegosActivos = productos.filter((p) => p.activo !== false).length;
+        const pendientes = pedidos.filter((p) => p.estado === "pendiente").length;
+
+        document.getElementById("kpi-total-pedidos").textContent = totalPedidos;
+        document.getElementById("kpi-ingresos").textContent = `$${ingresosConfirmados.toFixed(2)}`;
+        document.getElementById("kpi-juegos-activos").textContent = juegosActivos;
+        document.getElementById("kpi-usuarios-info").textContent = `${usuarios.length} usuarios registrados`;
+        document.getElementById("kpi-pendientes").textContent = pendientes;
+
+        const recientes = pedidos.slice(0, 8);
+        const tbody = document.getElementById("tbody-recientes");
+
+        if (recientes.length === 0) {
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="7" class="text-center text-muted py-4">No hay pedidos registrados aún.</td>
+            </tr>
+          `;
+        } else {
+          tbody.innerHTML = recientes.map((p) => {
+            const etiqueta = ETIQUETAS_ESTADO[p.estado] || { texto: p.estado, clase: "bg-secondary" };
+            const idCorto = p.id.slice(0, 6).toUpperCase();
+            const modalidad = p.tipo === "digital" ? "Digital" : "Campus ULEAM";
+            const pago = ESTRATEGIAS_PAGO[p.forma_pago]?.nombre || p.forma_pago || "—";
+
+            return `
+              <tr>
+                <td class="fw-bold">#${escaparHtml(idCorto)}</td>
+                <td>${escaparHtml(p.cliente_nombre || "Estudiante")}</td>
+                <td class="small text-muted">${escaparHtml(formatearFecha(p))}</td>
+                <td class="small">${escaparHtml(modalidad)}</td>
+                <td class="small">${escaparHtml(pago)}</td>
+                <td class="text-end fw-semibold" style="color: var(--accent-emerald);">$${Number(p.total || 0).toFixed(2)}</td>
+                <td class="text-center">
+                  <span class="badge ${escaparHtml(etiqueta.clase)}">${escaparHtml(etiqueta.texto)}</span>
+                </td>
+              </tr>
+            `;
+          }).join("");
+        }
+
+        estadoCarga.classList.add("d-none");
+        contenido.classList.remove("d-none");
+      } catch (error) {
+        estadoCarga.innerHTML = `
+          <div class="alert alert-danger d-inline-block">
+            <i class="bi bi-exclamation-triangle me-2"></i>Error al cargar dashboard: ${escaparHtml(error.message)}
+          </div>
+        `;
+      }
+    }
+
+    protegerPagina(["administrador"]);
+  </script>
+</body>
+</html>

@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="es" data-bs-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Despachos y Entregas — SteamStore ULEAM</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <link href="/css/style.css" rel="stylesheet" />
+</head>
+<body class="d-flex flex-column min-vh-100">
+  <nav class="navbar navbar-expand-lg sticky-top">
+    <div class="container">
+      <a class="navbar-brand d-flex align-items-center gap-2" href="/despachador/entregas.html">
+        <i class="bi bi-steam fs-4" style="color: var(--accent-cyan);"></i>
+        <span>SteamStore <span class="brand-accent">ULEAM</span> &mdash; Despachos</span>
+      </a>
+
+      <div class="d-flex flex-wrap align-items-center gap-2 ms-auto">
+        <span class="badge rounded-pill px-3 py-2 border border-secondary-subtle text-light" style="background: var(--bg-surface);">
+          <i class="bi bi-person-badge me-1" style="color: var(--accent-emerald);"></i>
+          <span id="nav-usuario-nombre">Cargando...</span>
+        </span>
+
+        <a id="btn-volver-admin" href="/admin/dashboard.html" class="btn btn-outline-cyan btn-sm d-none">
+          <i class="bi bi-speedometer2 me-1"></i>Panel Admin
+        </a>
+
+        <button type="button" class="btn btn-outline-danger btn-sm" onclick="cerrarSesion()">
+          <i class="bi bi-box-arrow-right me-1"></i>Salir
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container py-4 flex-grow-1">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+      <div>
+        <h1 class="h3 fw-bold mb-1">
+          <i class="bi bi-box-seam me-2" style="color: var(--accent-cyan);"></i>Entregas Asignadas
+        </h1>
+        <p class="text-muted small mb-0">
+          Notifica tiempos estimados de entrega y confirma los despachos completados.
+        </p>
+      </div>
+      <button type="button" class="btn btn-outline-cyan btn-sm" onclick="cargarEntregas()">
+        <i class="bi bi-arrow-clockwise me-1"></i>Actualizar Lista
+      </button>
+    </div>
+
+    <div id="estado-carga" class="text-center py-5">
+      <div class="spinner-border text-info" role="status"></div>
+      <p class="text-muted mt-2 mb-0">Cargando entregas pendientes...</p>
+    </div>
+
+    <div id="sin-entregas" class="card p-5 text-center d-none">
+      <i class="bi bi-check2-all fs-1 text-success mb-2"></i>
+      <h2 class="h5 fw-semibold">No tienes entregas pendientes por ahora</h2>
+      <p class="text-muted small mb-0">Cuando un administrador te asigne un pedido en camino o listo para retiro, aparecerá aquí.</p>
+    </div>
+
+    <div id="contenedor-entregas" class="row g-3 d-none"></div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="/js/firebase-config.js"></script>
+  <script src="/js/auth.js"></script>
+  <script src="/js/db.js"></script>
+
+  <script>
+    let usuarioSesion = null;
+    let entregasCache = [];
+
+    function escaparHtml(texto) {
+      const div = document.createElement("div");
+      div.textContent = texto ?? "";
+      return div.innerHTML;
+    }
+
+    function renderizarEntregas() {
+      const estadoCarga = document.getElementById("estado-carga");
+      const sinEntregas = document.getElementById("sin-entregas");
+      const contenedor = document.getElementById("contenedor-entregas");
+
+      estadoCarga.classList.add("d-none");
+
+      if (entregasCache.length === 0) {
+        sinEntregas.classList.remove("d-none");
+        contenedor.classList.add("d-none");
+        contenedor.innerHTML = "";
+        return;
+      }
+
+      sinEntregas.classList.add("d-none");
+      contenedor.classList.remove("d-none");
+
+      contenedor.innerHTML = entregasCache.map((p) => {
+        const idCorto = p.id.slice(0, 6).toUpperCase();
+        const etiqueta = ETIQUETAS_ESTADO[p.estado] || { texto: p.estado, clase: "bg-secondary" };
+        const puedeEntregar = puedeTransicionar(p.estado, "entregado");
+
+        const textoCobro = p.forma_pago === "efectivo"
+          ? `<span class="badge bg-warning text-dark fs-6"><i class="bi bi-cash-coin me-1"></i>Cobrar en efectivo: $${Number(p.total || 0).toFixed(2)}</span>`
+          : `<span class="badge bg-success fs-6"><i class="bi bi-check-circle me-1"></i>Pagado por transferencia verificada</span>`;
+
+        const listaProductos = (p.detalles || []).map((item) => `
+          <li class="d-flex justify-content-between small py-1 border-bottom border-secondary-subtle">
+            <span>${item.cantidad}x ${escaparHtml(item.nombre_producto)} <span class="text-muted">(${escaparHtml(item.unidad || "Clave Steam")})</span></span>
+            <span class="fw-semibold">$${Number(item.subtotal_linea ?? (item.precio_unitario * item.cantidad)).toFixed(2)}</span>
+          </li>
+        `).join("");
+
+        return `
+          <div class="col-12 col-lg-6">
+            <article class="card p-4 h-100 d-flex flex-column">
+              <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+                <div>
+                  <span class="text-muted small">Pedido</span>
+                  <h2 class="h5 fw-bold mb-0">#${escaparHtml(idCorto)}</h2>
+                </div>
+                <span class="badge ${escaparHtml(etiqueta.clase)} px-3 py-2">${escaparHtml(etiqueta.texto)}</span>
+              </div>
+
+              <div class="mb-3">${textoCobro}</div>
+
+              <div class="small mb-3">
+                <div class="mb-1">
+                  <i class="bi bi-person me-2 text-info"></i><strong>Cliente:</strong> ${escaparHtml(p.cliente_nombre || "Estudiante")}
+                </div>
+                <div class="mb-1">
+                  <i class="bi bi-geo-alt-fill me-2 text-info"></i><strong>Ubicación exacta:</strong> ${escaparHtml(p.direccion_entrega || "—")}
+                </div>
+                ${p.tiempo_estimado ? `
+                  <div class="text-success fw-semibold mt-1">
+                    <i class="bi bi-clock-history me-2"></i>Tiempo notificado: ${escaparHtml(p.tiempo_estimado)}
+                  </div>
+                ` : ""}
+                ${p.notas ? `
+                  <div class="text-info mt-1">
+                    <i class="bi bi-chat-left-text me-2"></i><strong>Notas:</strong> ${escaparHtml(p.notas)}
+                  </div>
+                ` : ""}
+              </div>
+
+              <div class="p-3 rounded-3 border border-secondary-subtle mb-3" style="background: var(--bg-deep);">
+                <div class="small text-muted fw-semibold mb-2">Productos a entregar</div>
+                <ul class="list-unstyled mb-0">
+                  ${listaProductos}
+                </ul>
+              </div>
+
+              <div class="mt-auto pt-2 border-top border-secondary-subtle">
+                <div class="row g-2 align-items-center">
+                  <div class="col-sm-6">
+                    <div class="input-group input-group-sm">
+                      <select id="tiempo-${escaparHtml(p.id)}" class="form-select">
+                        <option value="5 min" ${p.tiempo_estimado === "5 min" ? "selected" : ""}>5 min</option>
+                        <option value="10 min" ${p.tiempo_estimado === "10 min" ? "selected" : ""}>10 min</option>
+                        <option value="15 min" ${p.tiempo_estimado === "15 min" ? "selected" : ""}>15 min</option>
+                        <option value="20 min" ${p.tiempo_estimado === "20 min" ? "selected" : ""}>20 min</option>
+                        <option value="30 min" ${p.tiempo_estimado === "30 min" ? "selected" : ""}>30 min</option>
+                      </select>
+                      <button type="button" class="btn btn-outline-cyan" onclick="notificarTiempo('${escaparHtml(p.id)}')">
+                        Notificar tiempo estimado
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="col-sm-6 d-grid">
+                    ${puedeEntregar ? `
+                      <button type="button" class="btn btn-success btn-sm" onclick="confirmarEntrega('${escaparHtml(p.id)}')">
+                        <i class="bi bi-check2-circle me-1"></i>Confirmar Entrega
+                      </button>
+                    ` : `
+                      <span class="badge bg-secondary py-2">Esperando transición o entregado</span>
+                    `}
+                  </div>
+                </div>
+              </div>
+            </article>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function notificarTiempo(pedidoId) {
+      const pedido = entregasCache.find((p) => p.id === pedidoId);
+      if (!pedido) return;
+
+      const tiempo = document.getElementById(`tiempo-${pedidoId}`).value;
+      const nuevoHistorial = [
+        ...(pedido.historial || []),
+        {
+          estado_nuevo: pedido.estado,
+          fecha: new Date().toISOString(),
+          nota: `Despachador notificó tiempo estimado de entrega: ${tiempo}`
+        }
+      ];
+
+      try {
+        await db.collection("pedidos").doc(pedidoId).update({
+          tiempo_estimado: tiempo,
+          historial: nuevoHistorial
+        });
+        mostrarToast(`Tiempo estimado (${tiempo}) notificado al estudiante.`, "success");
+        await cargarEntregas();
+      } catch (error) {
+        mostrarToast(error.message || "Error al notificar tiempo estimado.", "danger");
+      }
+    }
+
+    async function confirmarEntrega(pedidoId) {
+      const pedido = entregasCache.find((p) => p.id === pedidoId);
+      if (!pedido) return;
+
+      const confirmado = window.confirm(`¿Confirmas la entrega del pedido #${pedidoId.slice(0, 6).toUpperCase()}?`);
+      if (!confirmado) return;
+
+      try {
+        await cambiarEstadoPedido(
+          pedido.id,
+          pedido,
+          "entregado",
+          usuarioSesion.uid,
+          "Entregado por el despachador"
+        );
+        mostrarToast("¡Entrega confirmada con éxito!", "success");
+        await cargarEntregas();
+      } catch (error) {
+        mostrarToast(error.message || "No se pudo confirmar la entrega.", "danger");
+      }
+    }
+
+    async function cargarEntregas() {
+      if (!usuarioSesion) return;
+      const estadoCarga = document.getElementById("estado-carga");
+      estadoCarga.classList.remove("d-none");
+      document.getElementById("contenedor-entregas").classList.add("d-none");
+      document.getElementById("sin-entregas").classList.add("d-none");
+
+      try {
+        if (usuarioSesion.rol === "despachador") {
+          entregasCache = await listarPedidosPorDespachador(usuarioSesion.uid);
+        } else {
+          const todos = await listarTodosPedidos();
+          entregasCache = todos.filter((p) => ["en_camino", "listo_para_retirar"].includes(p.estado));
+        }
+        renderizarEntregas();
+      } catch (error) {
+        estadoCarga.innerHTML = `
+          <div class="alert alert-danger d-inline-block">
+            <i class="bi bi-exclamation-triangle me-2"></i>Error al cargar entregas: ${escaparHtml(error.message)}
+          </div>
+        `;
+      }
+    }
+
+    async function iniciarPagina(usuario) {
+      usuarioSesion = usuario;
+      if (usuario.rol === "administrador") {
+        document.getElementById("btn-volver-admin").classList.remove("d-none");
+      }
+      await cargarEntregas();
+    }
+
+    protegerPagina(["despachador", "administrador"]);
+  </script>
+</body>
+</html>

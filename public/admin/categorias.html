@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="es" data-bs-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gestión de Categorías — Admin SteamStore ULEAM</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <link href="/css/style.css" rel="stylesheet" />
+</head>
+<body class="d-flex flex-column min-vh-100">
+  <nav class="navbar navbar-expand-xl sticky-top">
+    <div class="container-fluid px-lg-4">
+      <a class="navbar-brand d-flex align-items-center gap-2" href="/admin/dashboard.html">
+        <i class="bi bi-steam fs-4" style="color: var(--accent-cyan);"></i>
+        <span>SteamStore <span class="brand-accent">Admin</span></span>
+      </a>
+
+      <button class="navbar-toggler border-secondary" type="button" data-bs-toggle="collapse" data-bs-target="#navbarAdmin">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse" id="navbarAdmin">
+        <ul class="navbar-nav me-auto mb-2 mb-xl-0 ms-xl-3">
+          <li class="nav-item">
+            <a class="nav-link" href="/admin/dashboard.html"><i class="bi bi-speedometer2 me-1"></i>Dashboard</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="/admin/pedidos.html"><i class="bi bi-receipt me-1"></i>Pedidos</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="/admin/productos.html"><i class="bi bi-controller me-1"></i>Productos</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link active fw-semibold text-white" href="/admin/categorias.html">
+              <i class="bi bi-tags me-1" style="color: var(--accent-cyan);"></i>Categorías
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="/admin/zonas.html"><i class="bi bi-geo-alt me-1"></i>Zonas</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="/admin/usuarios.html"><i class="bi bi-people me-1"></i>Usuarios</a>
+          </li>
+        </ul>
+
+        <div class="d-flex flex-wrap align-items-center gap-2">
+          <span class="badge rounded-pill px-3 py-2 border border-secondary-subtle text-light" style="background: var(--bg-surface);">
+            <i class="bi bi-shield-lock me-1" style="color: var(--accent-cyan);"></i>
+            <span id="nav-usuario-nombre">Cargando...</span>
+          </span>
+          <a href="/catalogo.html" class="btn btn-outline-cyan btn-sm">
+            <i class="bi bi-shop me-1"></i>Volver a la Tienda
+          </a>
+          <button type="button" class="btn btn-outline-danger btn-sm" onclick="cerrarSesion()">
+            <i class="bi bi-box-arrow-right me-1"></i>Salir
+          </button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container py-4 flex-grow-1">
+    <div class="row g-4">
+      <div class="col-lg-4">
+        <div class="card p-4">
+          <h1 id="titulo-form" class="h5 fw-bold mb-3">
+            <i class="bi bi-tag me-2" style="color: var(--accent-cyan);"></i>Nueva Categoría
+          </h1>
+
+          <form id="form-categoria" novalidate>
+            <input type="hidden" id="cat-id" />
+
+            <div class="mb-3">
+              <label for="cat-nombre" class="form-label small fw-semibold">Nombre</label>
+              <input type="text" id="cat-nombre" class="form-control" placeholder="Ej. Acción y Aventura" required />
+            </div>
+
+            <div class="mb-3">
+              <label for="cat-descripcion" class="form-label small fw-semibold">Descripción</label>
+              <textarea id="cat-descripcion" class="form-control" rows="3" placeholder="Descripción de la categoría..."></textarea>
+            </div>
+
+            <div class="form-check form-switch mb-4">
+              <input class="form-check-input" type="checkbox" id="cat-activo" checked />
+              <label class="form-check-label small" for="cat-activo">Categoría activa</label>
+            </div>
+
+            <div class="d-grid gap-2">
+              <button type="submit" id="btn-guardar-cat" class="btn btn-primary">
+                <i class="bi bi-save me-1"></i>Guardar Categoría
+              </button>
+              <button type="button" id="btn-cancelar-edit" class="btn btn-outline-secondary btn-sm d-none" onclick="limpiarFormulario()">
+                Cancelar edición
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <div class="col-lg-8">
+        <div class="card p-4">
+          <h2 class="h5 fw-bold mb-3">
+            <i class="bi bi-tags me-2" style="color: var(--accent-emerald);"></i>Categorías Registradas
+          </h2>
+
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead>
+                <tr class="text-muted small text-uppercase">
+                  <th>Nombre</th>
+                  <th>Descripción</th>
+                  <th class="text-center">Estado</th>
+                  <th class="text-end">Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-categorias">
+                <tr><td colspan="4" class="text-center py-4 text-muted">Cargando categorías...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="/js/firebase-config.js"></script>
+  <script src="/js/auth.js"></script>
+  <script src="/js/db.js"></script>
+
+  <script>
+    let categoriasCache = [];
+
+    function escaparHtml(texto) {
+      const div = document.createElement("div");
+      div.textContent = texto ?? "";
+      return div.innerHTML;
+    }
+
+    function limpiarFormulario() {
+      document.getElementById("form-categoria").reset();
+      document.getElementById("cat-id").value = "";
+      document.getElementById("cat-activo").checked = true;
+      document.getElementById("btn-cancelar-edit").classList.add("d-none");
+      document.getElementById("titulo-form").innerHTML =
+        '<i class="bi bi-tag me-2" style="color: var(--accent-cyan);"></i>Nueva Categoría';
+    }
+
+    function editarCategoria(id) {
+      const c = categoriasCache.find((item) => item.id === id);
+      if (!c) return;
+      document.getElementById("cat-id").value = c.id;
+      document.getElementById("cat-nombre").value = c.nombre || "";
+      document.getElementById("cat-descripcion").value = c.descripcion || "";
+      document.getElementById("cat-activo").checked = c.activo !== false;
+      document.getElementById("btn-cancelar-edit").classList.remove("d-none");
+      document.getElementById("titulo-form").innerHTML =
+        '<i class="bi bi-pencil-square me-2" style="color: var(--accent-cyan);"></i>Editar Categoría';
+    }
+
+    async function toggleCategoria(id) {
+      const c = categoriasCache.find((item) => item.id === id);
+      if (!c) return;
+      const nuevoEstado = !(c.activo !== false);
+      try {
+        await guardarCategoria(id, { activo: nuevoEstado });
+        mostrarToast(`Categoría ${nuevoEstado ? "activada" : "desactivada"}.`, "success");
+        await cargarCategorias();
+      } catch (error) {
+        mostrarToast(error.message || "Error al actualizar categoría.", "danger");
+      }
+    }
+
+    function renderizarTabla() {
+      const tbody = document.getElementById("tbody-categorias");
+      if (categoriasCache.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4" class="text-center py-4 text-muted">No hay categorías registradas.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = categoriasCache.map((c) => {
+        const activo = c.activo !== false;
+        return `
+          <tr>
+            <td class="fw-semibold">${escaparHtml(c.nombre)}</td>
+            <td class="small text-muted">${escaparHtml(c.descripcion || "—")}</td>
+            <td class="text-center">
+              <span class="badge ${activo ? "bg-success" : "bg-secondary"}">${activo ? "Activa" : "Inactiva"}</span>
+            </td>
+            <td class="text-end">
+              <div class="btn-group btn-group-sm">
+                <button type="button" class="btn btn-outline-cyan" onclick="editarCategoria('${escaparHtml(c.id)}')" title="Editar">
+                  <i class="bi bi-pencil"></i>
+                </button>
+                <button type="button" class="btn ${activo ? "btn-outline-warning" : "btn-outline-success"}" onclick="toggleCategoria('${escaparHtml(c.id)}')" title="${activo ? "Desactivar" : "Activar"}">
+                  <i class="bi ${activo ? "bi-eye-slash" : "bi-check-circle"}"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    async function cargarCategorias() {
+      categoriasCache = await listarCategorias(false);
+      renderizarTabla();
+    }
+
+    document.getElementById("form-categoria").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const id = document.getElementById("cat-id").value || null;
+      const nombre = document.getElementById("cat-nombre").value.trim();
+      const descripcion = document.getElementById("cat-descripcion").value.trim();
+      const activo = document.getElementById("cat-activo").checked;
+
+      if (!nombre) {
+        mostrarToast("Ingresa el nombre de la categoría.", "warning");
+        return;
+      }
+
+      const btn = document.getElementById("btn-guardar-cat");
+      btn.disabled = true;
+      try {
+        await guardarCategoria(id, { nombre, descripcion, activo });
+        mostrarToast(id ? "Categoría actualizada." : "Categoría creada.", "success");
+        limpiarFormulario();
+        await cargarCategorias();
+      } catch (error) {
+        mostrarToast(error.message || "Error al guardar categoría.", "danger");
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    async function iniciarPagina(usuario) {
+      await cargarCategorias();
+    }
+
+    protegerPagina(["administrador"]);
+  </script>
+</body>
+</html>
