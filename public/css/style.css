@@ -1,0 +1,318 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   SteamStore ULEAM — Tema Oscuro Plataforma Gamer Universitaria
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+:root {
+  --bg-deep:        #0b1120;
+  --bg-surface:     #151e32;
+  --bg-surface-alt: #1c2740;
+  --border-subtle:  rgba(56, 189, 248, 0.16);
+  --border-hover:   rgba(56, 189, 248, 0.45);
+  --accent-cyan:    #38bdf8;
+  --accent-emerald: #10b981;
+  --accent-indigo:  #6366f1;
+  --accent-teal:    #14b8a6;
+  --text-primary:   #f1f5f9;
+  --text-muted:     #94a3b8;
+  --shadow-card:    0 10px 25px -5px rgba(0, 0, 0, 0.45);
+  --shadow-glow:    0 0 20px rgba(56, 189, 248, 0.18);
+}
+
+/* ── Base y Tipografía ───────────────────────────────────────────────────── */
+body {
+  background-color: var(--bg-deep);
+  background-image:
+    radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.07) 0%, transparent 40%),
+    radial-gradient(circle at 85% 80%, rgba(16, 185, 129, 0.06) 0%, transparent 40%);
+  color: var(--text-primary);
+  font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  min-height: 100vh;
+}
+
+a {
+  color: var(--accent-cyan);
+  text-decoration: none;
+}
+
+a:hover {
+  color: #7dd3fc;
+}
+
+.text-muted,
+.form-text {
+  color: var(--text-muted) !important;
+}
+
+/* ── Barra de Navegación ─────────────────────────────────────────────────── */
+.navbar,
+.navbar-steam {
+  background-color: rgba(11, 17, 32, 0.92) !important;
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.navbar-brand {
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  color: var(--text-primary) !important;
+}
+
+.navbar-brand span,
+.brand-accent {
+  color: var(--accent-cyan);
+}
+
+/* ── Tarjetas y Superficies ──────────────────────────────────────────────── */
+.card,
+.surface-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+  color: var(--text-primary);
+  box-shadow: var(--shadow-card);
+}
+
+.card-header,
+.card-footer {
+  background-color: rgba(255, 255, 255, 0.02);
+  border-color: var(--border-subtle);
+}
+
+/* ── Tarjetas de Juegos ──────────────────────────────────────────────────── */
+.game-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+  overflow: hidden;
+  transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.game-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--border-hover);
+  box-shadow: var(--shadow-card), var(--shadow-glow);
+}
+
+.game-card-img-wrapper {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--bg-deep);
+  aspect-ratio: 16 / 9;
+}
+
+.game-card-img,
+.game-card .card-img-top {
+  width: 100%;
+  height: 185px;
+  object-fit: cover;
+  transition: transform 0.35s ease;
+}
+
+.game-card:hover .game-card-img,
+.game-card:hover .card-img-top {
+  transform: scale(1.04);
+}
+
+.game-card-body {
+  padding: 1rem 1.15rem;
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+}
+
+.game-card-title {
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 0.35rem;
+}
+
+.game-price {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--accent-emerald);
+}
+
+.game-stock-badge {
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.25rem 0.55rem;
+  border-radius: 999px;
+  background-color: rgba(56, 189, 248, 0.12);
+  color: var(--accent-cyan);
+  border: 1px solid rgba(56, 189, 248, 0.25);
+}
+
+/* ── Carrito de Compras ──────────────────────────────────────────────────── */
+.cart-panel,
+.cart-summary {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+  padding: 1.25rem;
+  box-shadow: var(--shadow-card);
+}
+
+.cart-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.85rem 0;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.cart-item:last-child {
+  border-bottom: none;
+}
+
+.cart-item-img {
+  width: 64px;
+  height: 44px;
+  border-radius: 8px;
+  object-fit: cover;
+  border: 1px solid var(--border-subtle);
+}
+
+.cart-total-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 0.9rem;
+  margin-top: 0.6rem;
+  border-top: 1px dashed var(--border-subtle);
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--accent-emerald);
+}
+
+.cart-qty-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  background-color: var(--bg-deep);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  padding: 0.2rem 0.45rem;
+}
+
+/* ── Badges Personalizados (Estado de Pedidos) ───────────────────────────── */
+.bg-indigo {
+  background-color: var(--accent-indigo) !important;
+  color: #ffffff !important;
+}
+
+.bg-teal {
+  background-color: var(--accent-teal) !important;
+  color: #0b1120 !important;
+  font-weight: 600;
+}
+
+/* ── Botones ─────────────────────────────────────────────────────────────── */
+.btn-cyan,
+.btn-primary {
+  background-color: var(--accent-cyan);
+  border-color: var(--accent-cyan);
+  color: #0b1120;
+  font-weight: 600;
+}
+
+.btn-cyan:hover,
+.btn-primary:hover,
+.btn-primary:focus {
+  background-color: #0ea5e9;
+  border-color: #0ea5e9;
+  color: #0b1120;
+}
+
+.btn-emerald,
+.btn-success {
+  background-color: var(--accent-emerald);
+  border-color: var(--accent-emerald);
+  color: #06281e;
+  font-weight: 600;
+}
+
+.btn-emerald:hover,
+.btn-success:hover {
+  background-color: #059669;
+  border-color: #059669;
+  color: #ffffff;
+}
+
+.btn-outline-cyan {
+  color: var(--accent-cyan);
+  border-color: var(--accent-cyan);
+}
+
+.btn-outline-cyan:hover {
+  background-color: var(--accent-cyan);
+  color: #0b1120;
+}
+
+/* ── Formularios y Tablas Oscuras ────────────────────────────────────────── */
+.form-control,
+.form-select {
+  background-color: var(--bg-deep);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+  border-radius: 10px;
+}
+
+.form-control:focus,
+.form-select:focus {
+  background-color: var(--bg-deep);
+  border-color: var(--accent-cyan);
+  color: var(--text-primary);
+  box-shadow: 0 0 0 0.2rem rgba(56, 189, 248, 0.2);
+}
+
+.form-control::placeholder {
+  color: var(--text-muted);
+}
+
+.table {
+  --bs-table-bg: transparent;
+  --bs-table-color: var(--text-primary);
+  --bs-table-border-color: var(--border-subtle);
+  --bs-table-hover-bg: rgba(56, 189, 248, 0.06);
+  --bs-table-hover-color: var(--text-primary);
+}
+
+.modal-content {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+  border-radius: 16px;
+}
+
+.modal-header,
+.modal-footer {
+  border-color: var(--border-subtle);
+}
+
+.btn-close {
+  filter: invert(1) grayscale(100%) brightness(200%);
+}
+
+/* ── Scrollbar Sutil ─────────────────────────────────────────────────────── */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-deep);
+}
+
+::-webkit-scrollbar-thumb {
+  background: #273654;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--accent-cyan);
+}

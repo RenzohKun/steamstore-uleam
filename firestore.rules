@@ -1,0 +1,53 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function estaAutenticado() {
+      return request.auth != null;
+    }
+    function obtenerRol() {
+      return get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.rol;
+    }
+    function esAdmin() {
+      return estaAutenticado() && obtenerRol() == 'administrador';
+    }
+    function esDespachador() {
+      return estaAutenticado() && obtenerRol() == 'despachador';
+    }
+
+    match /usuarios/{userId} {
+      allow read: if estaAutenticado();
+      allow create: if estaAutenticado() && (request.auth.uid == userId || esAdmin());
+      allow update: if esAdmin() || (estaAutenticado() && request.auth.uid == userId && request.resource.data.rol == resource.data.rol);
+      allow delete: if esAdmin();
+    }
+
+    match /productos/{docId} {
+      allow read: if estaAutenticado();
+      allow create, delete: if esAdmin();
+      allow update: if estaAutenticado();
+    }
+
+    match /categorias/{docId} {
+      allow read: if estaAutenticado();
+      allow write: if esAdmin();
+    }
+
+    match /zonas_delivery/{docId} {
+      allow read: if estaAutenticado();
+      allow write: if esAdmin();
+    }
+
+    match /pedidos/{docId} {
+      allow read: if esAdmin() || (estaAutenticado() && (resource.data.cliente_id == request.auth.uid || resource.data.despachador_id == request.auth.uid));
+      allow create: if estaAutenticado() && request.resource.data.cliente_id == request.auth.uid;
+      allow update: if esAdmin() || esDespachador() || (estaAutenticado() && resource.data.cliente_id == request.auth.uid);
+      allow delete: if esAdmin();
+    }
+
+    match /movimientos_stock/{docId} {
+      allow read: if esAdmin() || esDespachador();
+      allow create: if estaAutenticado();
+      allow update, delete: if false;
+    }
+  }
+}
