@@ -13,7 +13,7 @@ firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth();
 const db = firebase.firestore();
 
-const DOMINIO_PERMITIDO = "@uleam.edu.ec";
+const DOMINIOS_PERMITIDOS = ["@live.uleam.edu.ec", "@uleam.edu.ec"];
 const CLOUDINARY_CONFIG = {
   cloudName: "gloj2hgk",
   uploadPreset: "steamstore_uleam"

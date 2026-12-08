@@ -21,14 +21,14 @@
             SteamStore <span class="brand-accent">ULEAM</span>
           </h1>
           <p class="text-muted small mb-0">
-            Crea tu cuenta con tu correo institucional <strong>@uleam.edu.ec</strong>
+            Crea tu cuenta con tu correo institucional <strong>@live.uleam.edu.ec</strong> o <strong>@uleam.edu.ec</strong>
           </p>
         </div>
 
         <div class="card p-4">
           <div class="card-body p-0">
             <h2 class="h5 fw-semibold mb-3">
-              <i class="bi bi-mortarboard me-2" style="color: var(--accent-cyan);"></i>Registro de Estudiante / Comunidad
+              <i class="bi bi-mortarboard me-2" style="color: var(--accent-cyan);"></i>Registro para Estudiantes de la ULEAM
             </h2>
 
             <form id="form-registro" novalidate>
@@ -65,12 +65,12 @@
                     type="email"
                     class="form-control"
                     id="correo"
-                    placeholder="usuario@uleam.edu.ec"
+                    placeholder="e1316100963@live.uleam.edu.ec"
                     autocomplete="email"
                     required
                   />
                 </div>
-                <div class="form-text">Solo se aceptan cuentas con dominio @uleam.edu.ec.</div>
+                <div class="form-text">Solo se aceptan cuentas con dominios @live.uleam.edu.ec o @uleam.edu.ec.</div>
               </div>
 
               <div class="mb-3">
@@ -152,8 +152,8 @@
         return;
       }
 
-      if (!correo.toLowerCase().endsWith(DOMINIO_PERMITIDO)) {
-        mostrarToast("Solo se permiten correos institucionales @uleam.edu.ec", "warning");
+      if (!esCorreoInstitucional(correo)) {
+        mostrarToast("Solo se permiten correos institucionales @live.uleam.edu.ec o @uleam.edu.ec", "warning");
         return;
       }
 

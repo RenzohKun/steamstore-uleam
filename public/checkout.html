@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="es" data-bs-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Finalizar Compra — SteamStore ULEAM</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <link href="/css/style.css" rel="stylesheet" />
+</head>
+<body class="d-flex flex-column min-vh-100">
+  <nav class="navbar navbar-expand-lg sticky-top">
+    <div class="container">
+      <a class="navbar-brand d-flex align-items-center gap-2" href="/catalogo.html">
+        <i class="bi bi-steam fs-4" style="color: var(--accent-cyan);"></i>
+        <span>SteamStore <span class="brand-accent">ULEAM</span></span>
+      </a>
+
+      <button class="navbar-toggler border-secondary" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContenido">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse" id="navbarContenido">
+        <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-3">
+          <li class="nav-item">
+            <a class="nav-link" href="/catalogo.html">
+              <i class="bi bi-grid-fill me-1"></i>Catálogo
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="/mis-pedidos.html">
+              <i class="bi bi-receipt-cutoff me-1"></i>Mis Pedidos
+            </a>
+          </li>
+        </ul>
+
+        <div class="d-flex flex-wrap align-items-center gap-2">
+          <span class="badge rounded-pill px-3 py-2 border border-secondary-subtle text-light" style="background: var(--bg-surface);">
+            <i class="bi bi-person-circle me-1" style="color: var(--accent-cyan);"></i>
+            <span id="nav-usuario-nombre">Cargando...</span>
+          </span>
+
+          <a href="/carrito.html" class="btn btn-outline-cyan btn-sm position-relative px-3">
+            <i class="bi bi-cart3 me-1"></i>Carrito
+            <span id="badge-carrito" class="badge rounded-pill text-bg-success ms-1">0</span>
+          </a>
+
+          <button type="button" class="btn btn-outline-danger btn-sm" onclick="cerrarSesion()">
+            <i class="bi bi-box-arrow-right me-1"></i>Salir
+          </button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container py-4 flex-grow-1">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+      <div>
+        <h1 class="h3 fw-bold mb-1">
+          <i class="bi bi-shield-check me-2" style="color: var(--accent-emerald);"></i>Finalizar Compra
+        </h1>
+        <p class="text-muted small mb-0">Selecciona tu modalidad de entrega y método de pago universitario.</p>
+      </div>
+      <a href="/carrito.html" class="btn btn-outline-cyan btn-sm">
+        <i class="bi bi-arrow-left me-1"></i>Volver al carrito
+      </a>
+    </div>
+
+    <form id="form-checkout" novalidate>
+      <div class="row g-4">
+        <div class="col-lg-8">
+          <!-- Modalidad de entrega -->
+          <div class="card p-4 mb-4">
+            <h2 class="h5 fw-bold mb-3">
+              <i class="bi bi-truck me-2" style="color: var(--accent-cyan);"></i>1. Modalidad de Entrega
+            </h2>
+
+            <div class="mb-3">
+              <label for="tipo-entrega" class="form-label small fw-semibold">Tipo de entrega</label>
+              <select id="tipo-entrega" class="form-select">
+                <option value="digital">Activación Digital / Correo Estudiantil ($0.00)</option>
+                <option value="delivery">Entrega Presencial en Campus ULEAM</option>
+              </select>
+            </div>
+
+            <!-- Panel Digital -->
+            <div id="panel-digital">
+              <div class="mb-3">
+                <label for="zona-digital" class="form-label small fw-semibold">Zona / Canal digital ($0.00)</label>
+                <select id="zona-digital" class="form-select"></select>
+              </div>
+              <div class="mb-0">
+                <label for="contacto-digital" class="form-label small fw-semibold">
+                  Usuario de Steam o correo de entrega
+                </label>
+                <input
+                  type="text"
+                  id="contacto-digital"
+                  class="form-control"
+                  placeholder="Ej. SteamID / estudiante@live.uleam.edu.ec"
+                />
+                <div class="form-text">Recibirás tu clave Steam o enlace de regalo directamente en este contacto.</div>
+              </div>
+            </div>
+
+            <!-- Panel Delivery Presencial Campus -->
+            <div id="panel-delivery" class="d-none">
+              <div class="mb-3">
+                <label for="zona-delivery" class="form-label small fw-semibold">Zona de entrega en Campus ULEAM</label>
+                <select id="zona-delivery" class="form-select"></select>
+              </div>
+
+              <div class="row g-3 mb-3">
+                <div class="col-md-4">
+                  <label for="campus-facultad" class="form-label small fw-semibold">Facultad / Bloque</label>
+                  <select id="campus-facultad" class="form-select">
+                    <option value="">Seleccionar...</option>
+                    <option value="Facultad Ciencias de la Vida y Tecnologías (FCVT)">FCVT (Tecnologías)</option>
+                    <option value="Bloque Central / Rectorado">Bloque Central</option>
+                    <option value="Biblioteca General ULEAM">Biblioteca General</option>
+                    <option value="Facultad Ciencias Administrativas, Contables y Comercio">Ciencias Administrativas</option>
+                    <option value="Facultad de Ingeniería, Industria y Construcción">Ingeniería e Industria</option>
+                    <option value="Paraninfo / Plaza Cultural ULEAM">Paraninfo / Plaza Cultural</option>
+                  </select>
+                </div>
+                <div class="col-md-4">
+                  <label for="campus-piso" class="form-label small fw-semibold">Piso</label>
+                  <select id="campus-piso" class="form-select">
+                    <option value="">Seleccionar...</option>
+                    <option value="Planta Baja">Planta Baja</option>
+                    <option value="Piso 1">Piso 1</option>
+                    <option value="Piso 2">Piso 2</option>
+                    <option value="Piso 3">Piso 3</option>
+                    <option value="Exteriores / Patio">Exteriores / Patio</option>
+                  </select>
+                </div>
+                <div class="col-md-4">
+                  <label for="campus-aula" class="form-label small fw-semibold">Aula / Referencia</label>
+                  <select id="campus-aula" class="form-select">
+                    <option value="">Seleccionar...</option>
+                    <option value="Aula 101 - 105">Aula 101 - 105</option>
+                    <option value="Aula 201 - 205">Aula 201 - 205</option>
+                    <option value="Laboratorio de Cómputo">Laboratorio de Cómputo</option>
+                    <option value="Sala de Estudio / Pasillo">Sala de Estudio / Pasillo</option>
+                    <option value="Entrada Principal">Entrada Principal</option>
+                    <option value="Cafetería / Punto de Encuentro">Cafetería / Punto de Encuentro</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="p-3 rounded-3 border border-secondary-subtle" style="background: var(--bg-deep);">
+                <div class="small text-muted mb-1">Dirección generada automáticamente:</div>
+                <div id="preview-direccion" class="small fw-semibold text-info">
+                  Selecciona facultad/bloque, piso y aula/referencia...
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Forma de pago -->
+          <div class="card p-4">
+            <h2 class="h5 fw-bold mb-3">
+              <i class="bi bi-wallet2 me-2" style="color: var(--accent-emerald);"></i>2. Forma de Pago y Notas
+            </h2>
+
+            <div class="mb-3">
+              <label for="forma-pago" class="form-label small fw-semibold">Método de pago</label>
+              <select id="forma-pago" class="form-select">
+                <option value="efectivo">Efectivo / Saldo Presencial</option>
+                <option value="transferencia">Transferencia Bancaria</option>
+              </select>
+            </div>
+
+            <div id="panel-transferencia" class="d-none mb-3">
+              <div class="p-3 rounded-3 border border-info-subtle mb-3" style="background: rgba(56, 189, 248, 0.08);">
+                <h3 class="h6 fw-bold mb-2" style="color: var(--accent-cyan);">
+                  <i class="bi bi-bank me-1"></i>Datos Bancarios para Transferencia
+                </h3>
+                <ul class="list-unstyled small mb-0 text-light">
+                  <li><strong>Banco:</strong> Banco Pichincha (Cuenta de Ahorros)</li>
+                  <li><strong>Nro. Cuenta:</strong> 2204891735</li>
+                  <li><strong>Titular:</strong> SteamStore ULEAM / Club Estudiantil FCVT</li>
+                  <li><strong>Cédula / RUC:</strong> 1316100963001</li>
+                  <li><strong>Concepto:</strong> Compra SteamStore ULEAM</li>
+                </ul>
+              </div>
+
+              <label for="comprobante" class="form-label small fw-semibold">
+                Adjuntar captura del comprobante de transferencia
+              </label>
+              <input type="file" id="comprobante" accept="image/*" class="form-control" />
+              <div class="form-text">Formatos recomendados: JPG, PNG o WEBP.</div>
+            </div>
+
+            <div class="mb-0">
+              <label for="notas" class="form-label small fw-semibold">Notas adicionales (opcional)</label>
+              <textarea
+                id="notas"
+                class="form-control"
+                rows="2"
+                placeholder="Ej. Horario entre clases, región de cuenta Steam, etc."
+              ></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- Resumen de orden -->
+        <div class="col-lg-4">
+          <aside class="cart-summary sticky-top" style="top: 84px;">
+            <h2 class="h5 fw-bold mb-3">
+              <i class="bi bi-receipt me-2" style="color: var(--accent-cyan);"></i>Resumen de Orden
+            </h2>
+
+            <div id="checkout-items" class="mb-3"></div>
+
+            <div class="d-flex justify-content-between small text-muted mb-2">
+              <span>Subtotal productos</span>
+              <span id="checkout-subtotal" class="text-light fw-semibold">$0.00</span>
+            </div>
+            <div class="d-flex justify-content-between small text-muted mb-2">
+              <span>Tarifa de entrega</span>
+              <span id="checkout-envio" class="text-light fw-semibold">$0.00</span>
+            </div>
+
+            <div class="cart-total-row mb-4">
+              <span class="text-light fs-6">Total a pagar</span>
+              <span id="checkout-total">$0.00</span>
+            </div>
+
+            <button type="submit" id="btn-confirmar-pedido" class="btn btn-success w-100 py-2">
+              <i class="bi bi-check-circle me-2"></i>Confirmar Pedido
+            </button>
+          </aside>
+        </div>
+      </div>
+    </form>
+  </main>
+
+  <footer class="border-top border-secondary-subtle py-3 mt-auto">
+    <div class="container text-center text-muted small">
+      SteamStore ULEAM &mdash; Plataforma Universitaria de Claves Digitales
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="/js/firebase-config.js"></script>
+  <script src="/js/auth.js"></script>
+  <script src="/js/db.js"></script>
+
+  <script>
+    const CLAVE_CARRITO = "steamstore_carrito";
+    let usuarioSesion = null;
+    let carritoActual = [];
+    let zonasDisponibles = [];
+
+    function obtenerCarrito() {
+      try {
+        const raw = localStorage.getItem(CLAVE_CARRITO);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function escaparHtml(texto) {
+      const div = document.createElement("div");
+      div.textContent = texto ?? "";
+      return div.innerHTML;
+    }
+
+    function calcularSubtotal() {
+      return carritoActual.reduce(
+        (acc, item) => acc + Number(item.precio_unitario || 0) * Number(item.cantidad || 0),
+        0
+      );
+    }
+
+    function obtenerZonaSeleccionada() {
+      const tipo = document.getElementById("tipo-entrega").value;
+      const select = tipo === "digital"
+        ? document.getElementById("zona-digital")
+        : document.getElementById("zona-delivery");
+      const zonaId = select.value;
+      return zonasDisponibles.find((z) => z.id === zonaId) || null;
+    }
+
+    function actualizarTotales() {
+      const tipo = document.getElementById("tipo-entrega").value;
+      const zona = obtenerZonaSeleccionada();
+      const subtotal = calcularSubtotal();
+      const tarifaEnvio = tipo === "digital" ? 0 : Number(zona?.tarifa || 0);
+      const total = subtotal + tarifaEnvio;
+
+      document.getElementById("checkout-subtotal").textContent = `$${subtotal.toFixed(2)}`;
+      document.getElementById("checkout-envio").textContent = `$${tarifaEnvio.toFixed(2)}`;
+      document.getElementById("checkout-total").textContent = `$${total.toFixed(2)}`;
+    }
+
+    function construirDireccionCampus() {
+      const facultad = document.getElementById("campus-facultad").value;
+      const piso = document.getElementById("campus-piso").value;
+      const aula = document.getElementById("campus-aula").value;
+      const partes = [facultad, piso, aula].filter(Boolean);
+      const preview = document.getElementById("preview-direccion");
+      if (partes.length === 3) {
+        const texto = `${facultad} — ${piso}, ${aula}`;
+        preview.textContent = texto;
+        return texto;
+      }
+      preview.textContent = "Selecciona facultad/bloque, piso y aula/referencia...";
+      return "";
+    }
+
+    function toggleTipoEntrega() {
+      const tipo = document.getElementById("tipo-entrega").value;
+      const panelDigital = document.getElementById("panel-digital");
+      const panelDelivery = document.getElementById("panel-delivery");
+
+      if (tipo === "digital") {
+        panelDigital.classList.remove("d-none");
+        panelDelivery.classList.add("d-none");
+      } else {
+        panelDigital.classList.add("d-none");
+        panelDelivery.classList.remove("d-none");
+      }
+      actualizarTotales();
+    }
+
+    function toggleFormaPago() {
+      const formaPago = document.getElementById("forma-pago").value;
+      const panelTransferencia = document.getElementById("panel-transferencia");
+      if (formaPago === "transferencia") {
+        panelTransferencia.classList.remove("d-none");
+      } else {
+        panelTransferencia.classList.add("d-none");
+      }
+    }
+
+    function renderizarResumenItems() {
+      const badge = document.getElementById("badge-carrito");
+      const totalItems = carritoActual.reduce((acc, item) => acc + Number(item.cantidad || 0), 0);
+      if (badge) badge.textContent = totalItems;
+
+      const cont = document.getElementById("checkout-items");
+      cont.innerHTML = carritoActual.map((item) => {
+        const linea = Number(item.precio_unitario || 0) * Number(item.cantidad || 0);
+        return `
+          <div class="cart-item">
+            <div class="small">
+              <div class="fw-semibold">${escaparHtml(item.nombre_producto)}</div>
+              <div class="text-muted">${item.cantidad} x $${Number(item.precio_unitario || 0).toFixed(2)}</div>
+            </div>
+            <div class="fw-semibold small" style="color: var(--accent-emerald);">
+              $${linea.toFixed(2)}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function cargarSelectoresZonas() {
+      zonasDisponibles = await listarZonas(true);
+
+      const selectDigital = document.getElementById("zona-digital");
+      const selectDelivery = document.getElementById("zona-delivery");
+
+      const zonasDigitales = zonasDisponibles.filter((z) => Number(z.tarifa || 0) === 0);
+      const zonasCampus = zonasDisponibles.filter((z) => Number(z.tarifa || 0) > 0);
+      const listaDigitalFinal = zonasDigitales.length > 0 ? zonasDigitales : zonasDisponibles;
+      const listaCampusFinal = zonasCampus.length > 0 ? zonasCampus : zonasDisponibles;
+
+      selectDigital.innerHTML = "";
+      if (listaDigitalFinal.length === 0) {
+        selectDigital.innerHTML = `<option value="">Entrega Digital ($0.00)</option>`;
+      } else {
+        listaDigitalFinal.forEach((z) => {
+          const opt = document.createElement("option");
+          opt.value = z.id;
+          opt.textContent = `${z.nombre} ($${Number(z.tarifa || 0).toFixed(2)})`;
+          selectDigital.appendChild(opt);
+        });
+      }
+
+      selectDelivery.innerHTML = "";
+      if (listaCampusFinal.length === 0) {
+        selectDelivery.innerHTML = `<option value="">Campus ULEAM ($0.00)</option>`;
+      } else {
+        listaCampusFinal.forEach((z) => {
+          const opt = document.createElement("option");
+          opt.value = z.id;
+          opt.textContent = `${z.nombre} (+$${Number(z.tarifa || 0).toFixed(2)})`;
+          selectDelivery.appendChild(opt);
+        });
+      }
+    }
+
+    async function iniciarPagina(usuario) {
+      usuarioSesion = usuario;
+      carritoActual = obtenerCarrito();
+
+      if (carritoActual.length === 0) {
+        window.location.href = "/catalogo.html";
+        return;
+      }
+
+      document.getElementById("contacto-digital").value = usuario.correo || "";
+      renderizarResumenItems();
+
+      try {
+        await cargarSelectoresZonas();
+      } catch (error) {
+        mostrarToast("No se pudieron cargar las zonas de entrega.", "warning");
+      }
+
+      actualizarTotales();
+
+      document.getElementById("tipo-entrega").addEventListener("change", toggleTipoEntrega);
+      document.getElementById("zona-digital").addEventListener("change", actualizarTotales);
+      document.getElementById("zona-delivery").addEventListener("change", actualizarTotales);
+      document.getElementById("forma-pago").addEventListener("change", toggleFormaPago);
+      ["campus-facultad", "campus-piso", "campus-aula"].forEach((id) => {
+        document.getElementById(id).addEventListener("change", construirDireccionCampus);
+      });
+    }
+
+    document.getElementById("form-checkout").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!usuarioSesion || carritoActual.length === 0) return;
+
+      const tipo = document.getElementById("tipo-entrega").value;
+      const forma_pago = document.getElementById("forma-pago").value;
+      const notas = document.getElementById("notas").value.trim();
+      const zona = obtenerZonaSeleccionada();
+      const zona_id = zona ? zona.id : null;
+
+      let direccion_entrega = "";
+      if (tipo === "digital") {
+        const contactoDigital = document.getElementById("contacto-digital").value.trim();
+        if (!contactoDigital) {
+          mostrarToast("Ingresa tu Usuario de Steam o correo de entrega digital.", "warning");
+          return;
+        }
+        direccion_entrega = `${zona ? zona.nombre : "Entrega Digital"}: ${contactoDigital}`;
+      } else {
+        const direccionCampus = construirDireccionCampus();
+        if (!direccionCampus) {
+          mostrarToast("Selecciona Facultad/Bloque, Piso y Aula/Referencia para la entrega en campus.", "warning");
+          return;
+        }
+        direccion_entrega = zona ? `${zona.nombre} — ${direccionCampus}` : direccionCampus;
+      }
+
+      const subtotal = Number(calcularSubtotal().toFixed(2));
+      const tarifa_envio = tipo === "digital" ? 0 : Number(Number(zona?.tarifa || 0).toFixed(2));
+      const total = Number((subtotal + tarifa_envio).toFixed(2));
+      const archivoComprobante = document.getElementById("comprobante").files[0] || null;
+
+      const detalles = carritoActual.map((item) => ({
+        producto_id: item.producto_id,
+        nombre_producto: item.nombre_producto,
+        precio_unitario: Number(item.precio_unitario || 0),
+        unidad: item.unidad || "Clave Steam",
+        cantidad: Number(item.cantidad || 1),
+        subtotal_linea: Number((Number(item.precio_unitario || 0) * Number(item.cantidad || 1)).toFixed(2))
+      }));
+
+      const btnConfirmar = document.getElementById("btn-confirmar-pedido");
+      btnConfirmar.disabled = true;
+      btnConfirmar.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Procesando pedido...';
+
+      try {
+        const pagoRes = await ESTRATEGIAS_PAGO[forma_pago].procesar({ archivoComprobante });
+
+        await crearPedido({
+          cliente_id: usuarioSesion.uid,
+          cliente_nombre: usuarioSesion.nombreCompleto,
+          tipo,
+          subtotal,
+          tarifa_envio,
+          total,
+          zona_id,
+          direccion_entrega,
+          forma_pago,
+          comprobante_url: pagoRes.comprobante_url,
+          notas,
+          detalles
+        });
+
+        localStorage.removeItem(CLAVE_CARRITO);
+        mostrarToast("¡Pedido registrado con éxito!", "success");
+        window.location.href = "/mis-pedidos.html";
+      } catch (error) {
+        mostrarToast(error.message || "Error al procesar el pedido.", "danger");
+      } finally {
+        btnConfirmar.disabled = false;
+        btnConfirmar.innerHTML = '<i class="bi bi-check-circle me-2"></i>Confirmar Pedido';
+      }
+    });
+
+    protegerPagina(["cliente", "administrador"]);
+  </script>
+</body>
+</html>

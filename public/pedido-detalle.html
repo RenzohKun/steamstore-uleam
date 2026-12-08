@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="es" data-bs-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Detalle del Pedido — SteamStore ULEAM</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <link href="/css/style.css" rel="stylesheet" />
+</head>
+<body class="d-flex flex-column min-vh-100">
+  <nav class="navbar navbar-expand-lg sticky-top">
+    <div class="container">
+      <a class="navbar-brand d-flex align-items-center gap-2" href="/catalogo.html">
+        <i class="bi bi-steam fs-4" style="color: var(--accent-cyan);"></i>
+        <span>SteamStore <span class="brand-accent">ULEAM</span></span>
+      </a>
+
+      <button class="navbar-toggler border-secondary" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContenido">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse" id="navbarContenido">
+        <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-3">
+          <li class="nav-item">
+            <a class="nav-link" href="/catalogo.html">
+              <i class="bi bi-grid-fill me-1"></i>Catálogo
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link active fw-semibold text-white" href="/mis-pedidos.html">
+              <i class="bi bi-receipt-cutoff me-1" style="color: var(--accent-cyan);"></i>Mis Pedidos
+            </a>
+          </li>
+        </ul>
+
+        <div class="d-flex flex-wrap align-items-center gap-2">
+          <span class="badge rounded-pill px-3 py-2 border border-secondary-subtle text-light" style="background: var(--bg-surface);">
+            <i class="bi bi-person-circle me-1" style="color: var(--accent-cyan);"></i>
+            <span id="nav-usuario-nombre">Cargando...</span>
+          </span>
+
+          <a href="/carrito.html" class="btn btn-outline-cyan btn-sm position-relative px-3">
+            <i class="bi bi-cart3 me-1"></i>Carrito
+            <span id="badge-carrito" class="badge rounded-pill text-bg-success ms-1">0</span>
+          </a>
+
+          <button type="button" class="btn btn-outline-danger btn-sm" onclick="cerrarSesion()">
+            <i class="bi bi-box-arrow-right me-1"></i>Salir
+          </button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container py-4 flex-grow-1">
+    <div class="mb-3">
+      <a href="/mis-pedidos.html" class="btn btn-outline-cyan btn-sm">
+        <i class="bi bi-arrow-left me-1"></i>Volver a Mis Pedidos
+      </a>
+    </div>
+
+    <div id="estado-carga" class="text-center py-5">
+      <div class="spinner-border text-info" role="status"></div>
+      <p class="text-muted mt-2 mb-0">Cargando detalle del pedido...</p>
+    </div>
+
+    <div id="detalle-error" class="card p-5 text-center d-none">
+      <i class="bi bi-exclamation-triangle fs-1 text-warning mb-3"></i>
+      <h1 class="h5 fw-bold">No se pudo cargar el pedido</h1>
+      <p id="detalle-error-msg" class="text-muted small mb-3">El pedido solicitado no existe o no tienes permiso para verlo.</p>
+      <div>
+        <a href="/mis-pedidos.html" class="btn btn-primary btn-sm">Regresar a Mis Pedidos</a>
+      </div>
+    </div>
+
+    <div id="contenido-detalle" class="d-none">
+      <!-- Encabezado del pedido -->
+      <section class="card p-4 mb-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-3">
+          <div>
+            <span class="text-muted small">Comprobante de Pedido</span>
+            <h1 class="h3 fw-bold mb-1" id="pedido-titulo">Pedido #------</h1>
+            <p class="text-muted small mb-0" id="pedido-fecha"></p>
+          </div>
+          <span id="pedido-estado-badge" class="badge fs-6 px-3 py-2"></span>
+        </div>
+
+        <div class="row g-3 pt-3 border-top border-secondary-subtle">
+          <div class="col-md-4">
+            <div class="small text-muted mb-1"><i class="bi bi-truck me-1 text-info"></i>Modalidad y Entrega</div>
+            <div class="fw-semibold small" id="pedido-tipo"></div>
+            <div class="small text-light" id="pedido-direccion"></div>
+            <div class="small text-success mt-1 d-none" id="pedido-tiempo"></div>
+          </div>
+
+          <div class="col-md-4">
+            <div class="small text-muted mb-1"><i class="bi bi-wallet2 me-1 text-info"></i>Forma de Pago</div>
+            <div class="fw-semibold small" id="pedido-pago"></div>
+            <div class="small text-muted mt-1" id="pedido-notas"></div>
+          </div>
+
+          <div class="col-md-4" id="bloque-comprobante">
+            <div class="small text-muted mb-1"><i class="bi bi-image me-1 text-info"></i>Comprobante Adjunto</div>
+            <div id="pedido-comprobante-contenido" class="small text-muted">No aplica</div>
+          </div>
+        </div>
+      </section>
+
+      <div class="row g-4">
+        <!-- Tabla de productos -->
+        <div class="col-lg-7">
+          <section class="card p-4 h-100">
+            <h2 class="h5 fw-bold mb-3">
+              <i class="bi bi-controller me-2" style="color: var(--accent-cyan);"></i>Productos del Pedido
+            </h2>
+
+            <div class="table-responsive">
+              <table class="table align-middle">
+                <thead>
+                  <tr class="text-muted small text-uppercase">
+                    <th>Producto</th>
+                    <th class="text-center">Cant.</th>
+                    <th class="text-end">Precio Unit.</th>
+                    <th class="text-end">Subtotal</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-productos"></tbody>
+              </table>
+            </div>
+
+            <div class="border-top border-secondary-subtle pt-3 mt-auto">
+              <div class="d-flex justify-content-between small text-muted mb-1">
+                <span>Subtotal</span>
+                <span id="desglose-subtotal" class="text-light">$0.00</span>
+              </div>
+              <div class="d-flex justify-content-between small text-muted mb-2">
+                <span>Tarifa de entrega</span>
+                <span id="desglose-envio" class="text-light">$0.00</span>
+              </div>
+              <div class="cart-total-row">
+                <span class="text-light fs-6">Total pagado</span>
+                <span id="desglose-total">$0.00</span>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- Línea de tiempo de auditoría -->
+        <div class="col-lg-5">
+          <section class="card p-4 h-100">
+            <h2 class="h5 fw-bold mb-3">
+              <i class="bi bi-clock-history me-2" style="color: var(--accent-emerald);"></i>Historial del Pedido
+            </h2>
+            <div id="timeline-historial" class="d-flex flex-column gap-3"></div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="border-top border-secondary-subtle py-3 mt-auto">
+    <div class="container text-center text-muted small">
+      SteamStore ULEAM &mdash; Plataforma Universitaria de Claves Digitales
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="/js/firebase-config.js"></script>
+  <script src="/js/auth.js"></script>
+  <script src="/js/db.js"></script>
+
+  <script>
+    function actualizarBadgeCarrito() {
+      try {
+        const raw = localStorage.getItem("steamstore_carrito");
+        const carrito = raw ? JSON.parse(raw) : [];
+        const total = Array.isArray(carrito)
+          ? carrito.reduce((acc, item) => acc + Number(item.cantidad || 0), 0)
+          : 0;
+        const badge = document.getElementById("badge-carrito");
+        if (badge) badge.textContent = total;
+      } catch {
+        // ignorar errores de localStorage
+      }
+    }
+
+    function escaparHtml(texto) {
+      const div = document.createElement("div");
+      div.textContent = texto ?? "";
+      return div.innerHTML;
+    }
+
+    function formatearFechaISO(fechaInput) {
+      if (!fechaInput) return "Fecha no disponible";
+      const d = typeof fechaInput.toDate === "function" ? fechaInput.toDate() : new Date(fechaInput);
+      if (isNaN(d.getTime())) return "Fecha no disponible";
+      return d.toLocaleString("es-EC", { dateStyle: "medium", timeStyle: "short" });
+    }
+
+    function renderizarDetalle(pedido) {
+      const etiqueta = ETIQUETAS_ESTADO[pedido.estado] || { texto: pedido.estado, clase: "bg-secondary" };
+      const metodoPago = ESTRATEGIAS_PAGO[pedido.forma_pago]?.nombre || pedido.forma_pago || "No especificado";
+
+      document.getElementById("pedido-titulo").textContent = `Pedido #${pedido.id.slice(0, 6).toUpperCase()}`;
+      document.getElementById("pedido-fecha").textContent = `Registrado: ${formatearFechaISO(pedido.created_at || pedido.historial?.[0]?.fecha)}`;
+
+      const badgeEstado = document.getElementById("pedido-estado-badge");
+      badgeEstado.className = `badge fs-6 px-3 py-2 ${etiqueta.clase}`;
+      badgeEstado.textContent = etiqueta.texto;
+
+      document.getElementById("pedido-tipo").textContent =
+        pedido.tipo === "digital" ? "Activación Digital / Correo Estudiantil" : "Entrega Presencial en Campus ULEAM";
+      document.getElementById("pedido-direccion").textContent = pedido.direccion_entrega || "No especificada";
+
+      const elTiempo = document.getElementById("pedido-tiempo");
+      if (pedido.tiempo_estimado) {
+        elTiempo.textContent = `Tiempo estimado: ${pedido.tiempo_estimado}`;
+        elTiempo.classList.remove("d-none");
+      }
+
+      document.getElementById("pedido-pago").textContent = metodoPago;
+      document.getElementById("pedido-notas").textContent = pedido.notas ? `Notas: ${pedido.notas}` : "Sin notas adicionales";
+
+      const compContenido = document.getElementById("pedido-comprobante-contenido");
+      if (pedido.comprobante_url) {
+        compContenido.innerHTML = `
+          <a href="${escaparHtml(pedido.comprobante_url)}" target="_blank" rel="noopener noreferrer" class="d-inline-block">
+            <img
+              src="${escaparHtml(pedido.comprobante_url)}"
+              alt="Comprobante de transferencia"
+              class="rounded border border-secondary-subtle mb-1"
+              style="max-height: 110px; max-width: 100%; object-fit: cover;"
+            />
+            <div class="small"><i class="bi bi-box-arrow-up-right me-1"></i>Ver comprobante completo</div>
+          </a>
+        `;
+      } else {
+        compContenido.textContent = "Sin comprobante adjunto";
+      }
+
+      const tbody = document.getElementById("tbody-productos");
+      const detalles = Array.isArray(pedido.detalles) ? pedido.detalles : [];
+      tbody.innerHTML = detalles.map((item) => {
+        const precioUnit = Number(item.precio_unitario || 0);
+        const cantidad = Number(item.cantidad || 1);
+        const subtotalLinea = item.subtotal_linea != null ? Number(item.subtotal_linea) : precioUnit * cantidad;
+        return `
+          <tr>
+            <td>
+              <div class="fw-semibold">${escaparHtml(item.nombre_producto || "Producto")}</div>
+              <div class="text-muted small">${escaparHtml(item.unidad || "Clave Steam")}</div>
+            </td>
+            <td class="text-center">${cantidad}</td>
+            <td class="text-end">$${precioUnit.toFixed(2)}</td>
+            <td class="text-end fw-semibold" style="color: var(--accent-emerald);">$${subtotalLinea.toFixed(2)}</td>
+          </tr>
+        `;
+      }).join("");
+
+      document.getElementById("desglose-subtotal").textContent = `$${Number(pedido.subtotal || 0).toFixed(2)}`;
+      document.getElementById("desglose-envio").textContent = `$${Number(pedido.tarifa_envio || 0).toFixed(2)}`;
+      document.getElementById("desglose-total").textContent = `$${Number(pedido.total || 0).toFixed(2)}`;
+
+      const timeline = document.getElementById("timeline-historial");
+      const historial = Array.isArray(pedido.historial) ? [...pedido.historial].reverse() : [];
+      if (historial.length === 0) {
+        timeline.innerHTML = `<p class="text-muted small mb-0">No hay eventos registrados.</p>`;
+      } else {
+        timeline.innerHTML = historial.map((evento) => {
+          const evEtiqueta = ETIQUETAS_ESTADO[evento.estado_nuevo] || { texto: evento.estado_nuevo, clase: "bg-secondary" };
+          return `
+            <div class="p-3 rounded-3 border border-secondary-subtle" style="background: var(--bg-deep);">
+              <div class="d-flex justify-content-between align-items-center gap-2 mb-1">
+                <span class="badge ${escaparHtml(evEtiqueta.clase)}">${escaparHtml(evEtiqueta.texto)}</span>
+                <span class="text-muted small">${escaparHtml(formatearFechaISO(evento.fecha))}</span>
+              </div>
+              <div class="small text-light">
+                ${escaparHtml(evento.nota || "Actualización de estado")}
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+    }
+
+    async function iniciarPagina(usuario) {
+      actualizarBadgeCarrito();
+
+      const params = new URLSearchParams(window.location.search);
+      const pedidoId = params.get("id");
+      const estadoCarga = document.getElementById("estado-carga");
+      const detalleError = document.getElementById("detalle-error");
+      const contenido = document.getElementById("contenido-detalle");
+
+      if (!pedidoId) {
+        estadoCarga.classList.add("d-none");
+        document.getElementById("detalle-error-msg").textContent = "No se especificó el identificador del pedido.";
+        detalleError.classList.remove("d-none");
+        return;
+      }
+
+      try {
+        const pedido = await obtenerPedido(pedidoId);
+        estadoCarga.classList.add("d-none");
+
+        if (!pedido) {
+          detalleError.classList.remove("d-none");
+          return;
+        }
+
+        renderizarDetalle(pedido);
+        contenido.classList.remove("d-none");
+      } catch (error) {
+        estadoCarga.classList.add("d-none");
+        document.getElementById("detalle-error-msg").textContent = error.message || "Error al consultar el pedido.";
+        detalleError.classList.remove("d-none");
+      }
+    }
+
+    protegerPagina(["cliente", "administrador"]);
+  </script>
+</body>
+</html>

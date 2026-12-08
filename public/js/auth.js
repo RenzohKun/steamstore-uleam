@@ -122,6 +122,12 @@ document.addEventListener("keydown", async (e) => {
   }
 });
 
+// ── VALIDACIÓN CORREO INSTITUCIONAL ─────────────────────────────────────────
+function esCorreoInstitucional(correo) {
+  const limpio = (correo || "").trim().toLowerCase();
+  return DOMINIOS_PERMITIDOS.some(dominio => limpio.endsWith(dominio));
+}
+
 // ── UTILIDADES UI ────────────────────────────────────────────────────────────
 function mostrarToast(mensaje, tipo = "info") {
   let contenedor = document.getElementById("toast-container");

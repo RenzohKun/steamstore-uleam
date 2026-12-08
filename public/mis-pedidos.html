@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="es" data-bs-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mis Pedidos — SteamStore ULEAM</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <link href="/css/style.css" rel="stylesheet" />
+</head>
+<body class="d-flex flex-column min-vh-100">
+  <nav class="navbar navbar-expand-lg sticky-top">
+    <div class="container">
+      <a class="navbar-brand d-flex align-items-center gap-2" href="/catalogo.html">
+        <i class="bi bi-steam fs-4" style="color: var(--accent-cyan);"></i>
+        <span>SteamStore <span class="brand-accent">ULEAM</span></span>
+      </a>
+
+      <button class="navbar-toggler border-secondary" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContenido">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse" id="navbarContenido">
+        <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-3">
+          <li class="nav-item">
+            <a class="nav-link" href="/catalogo.html">
+              <i class="bi bi-grid-fill me-1"></i>Catálogo
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link active fw-semibold text-white" href="/mis-pedidos.html">
+              <i class="bi bi-receipt-cutoff me-1" style="color: var(--accent-cyan);"></i>Mis Pedidos
+            </a>
+          </li>
+        </ul>
+
+        <div class="d-flex flex-wrap align-items-center gap-2">
+          <span class="badge rounded-pill px-3 py-2 border border-secondary-subtle text-light" style="background: var(--bg-surface);">
+            <i class="bi bi-person-circle me-1" style="color: var(--accent-cyan);"></i>
+            <span id="nav-usuario-nombre">Cargando...</span>
+          </span>
+
+          <a href="/carrito.html" class="btn btn-outline-cyan btn-sm position-relative px-3">
+            <i class="bi bi-cart3 me-1"></i>Carrito
+            <span id="badge-carrito" class="badge rounded-pill text-bg-success ms-1">0</span>
+          </a>
+
+          <button type="button" class="btn btn-outline-danger btn-sm" onclick="cerrarSesion()">
+            <i class="bi bi-box-arrow-right me-1"></i>Salir
+          </button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container py-4 flex-grow-1">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+      <div>
+        <h1 class="h3 fw-bold mb-1">
+          <i class="bi bi-receipt-cutoff me-2" style="color: var(--accent-cyan);"></i>Mis Pedidos
+        </h1>
+        <p class="text-muted small mb-0">Consulta el estado de tus claves digitales y entregas en el campus.</p>
+      </div>
+      <a href="/catalogo.html" class="btn btn-primary btn-sm">
+        <i class="bi bi-plus-circle me-1"></i>Nuevo Pedido
+      </a>
+    </div>
+
+    <div id="estado-carga" class="text-center py-5">
+      <div class="spinner-border text-info" role="status"></div>
+      <p class="text-muted mt-2 mb-0">Cargando tu historial de pedidos...</p>
+    </div>
+
+    <div id="sin-pedidos" class="card p-5 text-center d-none">
+      <i class="bi bi-bag-x fs-1 text-muted mb-3"></i>
+      <h2 class="h5 fw-semibold">Aún no has realizado pedidos</h2>
+      <p class="text-muted small mb-3">Explora el catálogo para comprar tus juegos o tarjetas Steam.</p>
+      <div>
+        <a href="/catalogo.html" class="btn btn-primary btn-sm">
+          <i class="bi bi-controller me-1"></i>Ir al Catálogo
+        </a>
+      </div>
+    </div>
+
+    <div id="lista-pedidos" class="row g-3 d-none"></div>
+  </main>
+
+  <footer class="border-top border-secondary-subtle py-3 mt-auto">
+    <div class="container text-center text-muted small">
+      SteamStore ULEAM &mdash; Plataforma Universitaria de Claves Digitales
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="/js/firebase-config.js"></script>
+  <script src="/js/auth.js"></script>
+  <script src="/js/db.js"></script>
+
+  <script>
+    let usuarioSesion = null;
+    let pedidosCache = [];
+
+    function actualizarBadgeCarrito() {
+      try {
+        const raw = localStorage.getItem("steamstore_carrito");
+        const carrito = raw ? JSON.parse(raw) : [];
+        const total = Array.isArray(carrito)
+          ? carrito.reduce((acc, item) => acc + Number(item.cantidad || 0), 0)
+          : 0;
+        const badge = document.getElementById("badge-carrito");
+        if (badge) badge.textContent = total;
+      } catch {
+        // ignorar errores de localStorage
+      }
+    }
+
+    function escaparHtml(texto) {
+      const div = document.createElement("div");
+      div.textContent = texto ?? "";
+      return div.innerHTML;
+    }
+
+    function formatearFechaPedido(pedido) {
+      let fechaObj = null;
+      if (pedido.created_at && typeof pedido.created_at.toDate === "function") {
+        fechaObj = pedido.created_at.toDate();
+      } else if (pedido.historial?.[0]?.fecha) {
+        fechaObj = new Date(pedido.historial[0].fecha);
+      }
+      if (!fechaObj || isNaN(fechaObj.getTime())) return "Fecha pendiente";
+      return fechaObj.toLocaleString("es-EC", {
+        dateStyle: "medium",
+        timeStyle: "short"
+      });
+    }
+
+    function renderizarPedidos() {
+      const estadoCarga = document.getElementById("estado-carga");
+      const sinPedidos = document.getElementById("sin-pedidos");
+      const lista = document.getElementById("lista-pedidos");
+
+      estadoCarga.classList.add("d-none");
+
+      if (pedidosCache.length === 0) {
+        sinPedidos.classList.remove("d-none");
+        lista.classList.add("d-none");
+        lista.innerHTML = "";
+        return;
+      }
+
+      sinPedidos.classList.add("d-none");
+      lista.classList.remove("d-none");
+
+      lista.innerHTML = pedidosCache.map((pedido) => {
+        const idCorto = pedido.id.slice(0, 6).toUpperCase();
+        const etiqueta = ETIQUETAS_ESTADO[pedido.estado] || { texto: pedido.estado, clase: "bg-secondary" };
+        const metodoPago = ESTRATEGIAS_PAGO[pedido.forma_pago]?.nombre || pedido.forma_pago || "No especificado";
+        const cancelable = puedeTransicionar(pedido.estado, "cancelado");
+
+        return `
+          <div class="col-12 col-md-6">
+            <article class="card p-4 h-100">
+              <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+                <div>
+                  <span class="text-muted small d-block">Pedido</span>
+                  <h2 class="h5 fw-bold mb-0">#${escaparHtml(idCorto)}</h2>
+                </div>
+                <span class="badge ${escaparHtml(etiqueta.clase)} px-3 py-2">
+                  ${escaparHtml(etiqueta.texto)}
+                </span>
+              </div>
+
+              <div class="small text-muted mb-3">
+                <div class="mb-1">
+                  <i class="bi bi-calendar3 me-2 text-info"></i>${escaparHtml(formatearFechaPedido(pedido))}
+                </div>
+                <div class="mb-1">
+                  <i class="bi bi-wallet2 me-2 text-info"></i>${escaparHtml(metodoPago)}
+                </div>
+                <div class="mb-1">
+                  <i class="bi bi-geo-alt me-2 text-info"></i>${escaparHtml(pedido.direccion_entrega || "Por definir")}
+                </div>
+                ${pedido.tiempo_estimado ? `
+                  <div class="text-success fw-semibold mt-1">
+                    <i class="bi bi-clock-history me-2"></i>Tiempo estimado: ${escaparHtml(pedido.tiempo_estimado)}
+                  </div>
+                ` : ""}
+              </div>
+
+              <div class="d-flex justify-content-between align-items-center pt-3 mt-auto border-top border-secondary-subtle">
+                <div>
+                  <span class="text-muted small d-block">Total</span>
+                  <span class="fs-5 fw-bold" style="color: var(--accent-emerald);">
+                    $${Number(pedido.total || 0).toFixed(2)}
+                  </span>
+                </div>
+
+                <div class="d-flex gap-2">
+                  ${cancelable ? `
+                    <button
+                      type="button"
+                      class="btn btn-outline-danger btn-sm"
+                      onclick="cancelarMiPedido('${escaparHtml(pedido.id)}')"
+                    >
+                      <i class="bi bi-x-circle me-1"></i>Cancelar pedido
+                    </button>
+                  ` : ""}
+                  <a href="/pedido-detalle.html?id=${encodeURIComponent(pedido.id)}" class="btn btn-outline-cyan btn-sm">
+                    <i class="bi bi-eye me-1"></i>Ver detalle
+                  </a>
+                </div>
+              </div>
+            </article>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function cargarPedidos() {
+      const estadoCarga = document.getElementById("estado-carga");
+      estadoCarga.classList.remove("d-none");
+      document.getElementById("lista-pedidos").classList.add("d-none");
+      document.getElementById("sin-pedidos").classList.add("d-none");
+
+      try {
+        pedidosCache = await listarPedidosPorCliente(usuarioSesion.uid);
+        renderizarPedidos();
+      } catch (error) {
+        estadoCarga.innerHTML = `
+          <div class="alert alert-danger d-inline-block">
+            <i class="bi bi-exclamation-triangle me-2"></i>Error al cargar tus pedidos: ${escaparHtml(error.message)}
+          </div>
+        `;
+      }
+    }
+
+    async function cancelarMiPedido(pedidoId) {
+      const pedido = pedidosCache.find((p) => p.id === pedidoId);
+      if (!pedido) return;
+
+      const confirmado = window.confirm(
+        `¿Seguro que deseas cancelar el pedido #${pedidoId.slice(0, 6).toUpperCase()}? El stock de los productos será devuelto automáticamente.`
+      );
+      if (!confirmado) return;
+
+      try {
+        await cambiarEstadoPedido(
+          pedido.id,
+          pedido,
+          "cancelado",
+          usuarioSesion.uid,
+          "Cancelado por el estudiante"
+        );
+        mostrarToast("Pedido cancelado y stock restaurado correctamente.", "success");
+        await cargarPedidos();
+      } catch (error) {
+        mostrarToast(error.message || "No se pudo cancelar el pedido.", "danger");
+      }
+    }
+
+    async function iniciarPagina(usuario) {
+      usuarioSesion = usuario;
+      actualizarBadgeCarrito();
+      await cargarPedidos();
+    }
+
+    protegerPagina(["cliente", "administrador"]);
+  </script>
+</body>
+</html>
