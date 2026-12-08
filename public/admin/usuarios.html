@@ -82,7 +82,7 @@
 
             <div class="mb-3">
               <label for="usr-correo" class="form-label small fw-semibold">Correo institucional</label>
-              <input type="email" id="usr-correo" class="form-control" placeholder="usuario@live.uleam.edu.ec" required />
+              <input type="email" id="usr-correo" class="form-control" placeholder="e1312345678@live.uleam.edu.ec" required />
               <div class="form-text">Dominios aceptados: @live.uleam.edu.ec o @uleam.edu.ec.</div>
             </div>
 
@@ -147,6 +147,7 @@
   <script src="/js/db.js"></script>
 
   <script>
+    let adminActual = null;
     let usuariosCache = [];
 
     function escaparHtml(texto) {
@@ -175,6 +176,22 @@
         await cargarUsuarios();
       } catch (error) {
         mostrarToast(error.message || "Error al actualizar estado.", "danger");
+      }
+    }
+
+    async function eliminarUsuario(uid, nombre) {
+      if (!adminActual || adminActual.rol !== "administrador" || uid === adminActual.uid) return;
+      const confirmado = window.confirm(
+        `¿Seguro que deseas eliminar la cuenta de "${nombre}" de la base de datos? Esta acción no se puede deshacer.`
+      );
+      if (!confirmado) return;
+
+      try {
+        await eliminarUsuarioDB(uid);
+        mostrarToast(`Usuario "${nombre}" eliminado correctamente.`, "success");
+        await cargarUsuarios();
+      } catch (error) {
+        mostrarToast(error.message || "Error al eliminar el usuario.", "danger");
       }
     }
 
@@ -211,13 +228,24 @@
               <span class="badge ${activo ? "bg-success" : "bg-secondary"}">${activo ? "Activo" : "Inactivo"}</span>
             </td>
             <td class="text-end">
-              <button
-                type="button"
-                class="btn btn-sm ${activo ? "btn-outline-warning" : "btn-outline-success"}"
-                onclick="toggleEstadoUsuario('${escaparHtml(u.id)}')"
-              >
-                <i class="bi ${activo ? "bi-person-slash" : "bi-person-check"} me-1"></i>${activo ? "Desactivar" : "Activar"}
-              </button>
+              <div class="d-inline-flex gap-1">
+                <button
+                  type="button"
+                  class="btn btn-sm ${activo ? "btn-outline-warning" : "btn-outline-success"}"
+                  onclick="toggleEstadoUsuario('${escaparHtml(u.id)}')"
+                >
+                  <i class="bi ${activo ? "bi-person-slash" : "bi-person-check"} me-1"></i>${activo ? "Desactivar" : "Activar"}
+                </button>
+                ${adminActual && adminActual.rol === "administrador" && u.id !== adminActual.uid ? `
+                  <button
+                    type="button"
+                    class="btn btn-outline-danger btn-sm"
+                    onclick="eliminarUsuario('${escaparHtml(u.id)}', '${escaparHtml(nombreCompleto)}')"
+                  >
+                    <i class="bi bi-trash3 me-1"></i>Eliminar
+                  </button>
+                ` : ""}
+              </div>
             </td>
           </tr>
         `;
@@ -283,6 +311,7 @@
     });
 
     async function iniciarPagina(usuario) {
+      adminActual = usuario;
       await cargarUsuarios();
     }
 

@@ -95,8 +95,11 @@
             </div>
 
             <div class="mb-3">
-              <label for="prod-unidad" class="form-label small fw-semibold">Unidad / Formato</label>
-              <input type="text" id="prod-unidad" class="form-control" placeholder="Clave Steam / Gift Card / Cuenta" value="Clave Steam" required />
+              <label for="prod-unidad" class="form-label small fw-semibold">Tipo (Juego o Tarjeta de regalo)</label>
+              <select id="prod-unidad" class="form-select" required>
+                <option value="Juego">Juego</option>
+                <option value="Tarjeta de regalo">Tarjeta de regalo</option>
+              </select>
             </div>
 
             <div class="mb-3">
@@ -191,7 +194,7 @@
       document.getElementById("form-producto").reset();
       document.getElementById("prod-id").value = "";
       document.getElementById("prod-imagen-actual").value = "";
-      document.getElementById("prod-unidad").value = "Clave Steam";
+      document.getElementById("prod-unidad").value = "Juego";
       document.getElementById("prod-activo").checked = true;
       document.getElementById("preview-imagen-actual").classList.add("d-none");
       document.getElementById("btn-cancelar-edit").classList.add("d-none");
@@ -208,7 +211,9 @@
       document.getElementById("prod-categoria").value = p.categoria_id || "";
       document.getElementById("prod-precio").value = Number(p.precio || 0);
       document.getElementById("prod-stock").value = Number(p.stock_actual || 0);
-      document.getElementById("prod-unidad").value = p.unidad || "Clave Steam";
+      const unidadNormalizada =
+        p.unidad === "Tarjeta de regalo" || p.unidad === "Gift Card" ? "Tarjeta de regalo" : "Juego";
+      document.getElementById("prod-unidad").value = unidadNormalizada;
       document.getElementById("prod-descripcion").value = p.descripcion || "";
       document.getElementById("prod-activo").checked = p.activo !== false;
       document.getElementById("prod-imagen").value = "";

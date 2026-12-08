@@ -100,9 +100,14 @@
 
       <div class="col-lg-8">
         <div class="card p-4">
-          <h2 class="h5 fw-bold mb-3">
-            <i class="bi bi-tags me-2" style="color: var(--accent-emerald);"></i>Categorías Registradas
-          </h2>
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <h2 class="h5 fw-bold mb-0">
+              <i class="bi bi-tags me-2" style="color: var(--accent-emerald);"></i>Categorías Registradas
+            </h2>
+            <button type="button" id="btn-steam-generos" class="btn btn-outline-cyan btn-sm" onclick="cargarGenerosSteam()">
+              <i class="bi bi-steam me-1"></i>Cargar Géneros Steam
+            </button>
+          </div>
 
           <div class="table-responsive">
             <table class="table table-hover align-middle mb-0">
@@ -236,6 +241,28 @@
         btn.disabled = false;
       }
     });
+
+    async function cargarGenerosSteam() {
+      const confirmado = window.confirm(
+        "¿Deseas reemplazar todas las categorías actuales por los 9 géneros oficiales estilo Steam? Esta acción eliminará las categorías existentes."
+      );
+      if (!confirmado) return;
+
+      const btn = document.getElementById("btn-steam-generos");
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Cargando...';
+
+      try {
+        await reiniciarCategoriasSteam();
+        mostrarToast("Géneros estilo Steam cargados correctamente.", "success");
+        await cargarCategorias();
+      } catch (error) {
+        mostrarToast(error.message || "Error al cargar los géneros de Steam.", "danger");
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="bi bi-steam me-1"></i>Cargar Géneros Steam';
+      }
+    }
 
     async function iniciarPagina(usuario) {
       await cargarCategorias();

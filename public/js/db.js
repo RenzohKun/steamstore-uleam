@@ -60,6 +60,10 @@ async function actualizarUsuarioDB(uid, campos) {
   await db.collection("usuarios").doc(uid).update(campos);
 }
 
+async function eliminarUsuarioDB(uid) {
+  await db.collection("usuarios").doc(uid).delete();
+}
+
 // ── CATEGORÍAS Y ZONAS / MODALIDADES ─────────────────────────────────────────
 async function listarCategorias(soloActivas = true) {
   const snap = await db.collection("categorias").get();
@@ -240,19 +244,36 @@ async function cambiarEstadoPedido(pedidoId, pedidoActual, nuevoEstado, usuarioI
 }
 
 // ── DATOS INICIALES (EJECUTABLE DESDE CONSOLA F12) ───────────────────────────
+const CATEGORIAS_STEAM_BASE = [
+  { nombre: "RPG", descripcion: "Juegos de rol y progresión de personajes", activo: true },
+  { nombre: "Rol", descripcion: "Aventuras narrativas y simulación de roles", activo: true },
+  { nombre: "Fantasía", descripcion: "Mundos mágicos, épicos y medievales", activo: true },
+  { nombre: "Anime", descripcion: "Estética japonesa, JRPG y novelas visuales", activo: true },
+  { nombre: "Acción", descripcion: "Combate intenso, hack and slash y aventura", activo: true },
+  { nombre: "Shooters / FPS", descripcion: "Disparos en primera y tercera persona", activo: true },
+  { nombre: "Deportes y Carreras", descripcion: "Simuladores deportivos y conducción", activo: true },
+  { nombre: "Terror y Supervivencia", descripcion: "Survival horror y suspenso", activo: true },
+  { nombre: "Estrategia e Indie", descripcion: "Táctica, gestión y juegos independientes", activo: true }
+];
+
+async function reiniciarCategoriasSteam() {
+  const snap = await db.collection("categorias").get();
+  for (const doc of snap.docs) {
+    await doc.ref.delete();
+  }
+  for (const c of CATEGORIAS_STEAM_BASE) {
+    await db.collection("categorias").add(c);
+  }
+  console.log("Categorías reiniciadas con los 9 géneros estilo Steam.");
+}
+
 async function cargarDatosIniciales() {
-  const categoriasBase = [
-    { nombre: "Acción y Aventura", descripcion: "Juegos AAA e indies de acción para Steam PC", activo: true },
-    { nombre: "Deportes y Carreras", descripcion: "Simuladores deportivos y conducción", activo: true },
-    { nombre: "RPG y Estrategia", descripcion: "Juegos de rol, mundo abierto y estrategia", activo: true },
-    { nombre: "Gift Cards y Saldo", descripcion: "Tarjetas digitales de recarga Steam USD", activo: true }
-  ];
   const zonasBase = [
     { nombre: "Entrega Digital (Correo / Chat ULEAM)", tarifa: 0.00, activo: true },
     { nombre: "Facultad Ciencias de la Vida y Tecnologías (Campus)", tarifa: 0.50, activo: true },
     { nombre: "Bloque Central / Biblioteca ULEAM", tarifa: 0.50, activo: true }
   ];
-  for (const c of categoriasBase) await db.collection("categorias").add(c);
+  for (const c of CATEGORIAS_STEAM_BASE) await db.collection("categorias").add(c);
   for (const z of zonasBase) await db.collection("zonas_delivery").add(z);
   console.log("Categorías y modalidades de entrega de SteamStore ULEAM cargadas correctamente.");
 }
