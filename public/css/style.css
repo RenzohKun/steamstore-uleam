@@ -1,105 +1,306 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   SteamStore ULEAM — Tema Oscuro Plataforma Gamer Universitaria
+   SteamStore ULEAM — Identidad Visual Oficial Estilo Steam Store
    ═══════════════════════════════════════════════════════════════════════════ */
 
 :root {
-  --bg-deep:        #0b1120;
-  --bg-surface:     #151e32;
-  --bg-surface-alt: #1c2740;
-  --border-subtle:  rgba(56, 189, 248, 0.16);
-  --border-hover:   rgba(56, 189, 248, 0.45);
-  --accent-cyan:    #38bdf8;
-  --accent-emerald: #10b981;
-  --accent-indigo:  #6366f1;
-  --accent-teal:    #14b8a6;
-  --text-primary:   #f1f5f9;
-  --text-muted:     #94a3b8;
-  --shadow-card:    0 10px 25px -5px rgba(0, 0, 0, 0.45);
-  --shadow-glow:    0 0 20px rgba(56, 189, 248, 0.18);
+  --steam-bg:            #1b2838;
+  --steam-header:        #171d25;
+  --steam-panel:         #16202d;
+  --steam-panel-dark:    #101822;
+  --steam-border:        #2a475e;
+  --steam-blue:          #66c0f4;
+  --steam-blue-bright:   #53a4c4;
+  --steam-search-bg:     #316282;
+  --steam-text:          #c7d5e0;
+  --steam-text-bright:   #ffffff;
+  --steam-text-muted:    #8f98a0;
+  --steam-green-grad:    linear-gradient(90deg, #75b022 5%, #588a1b 95%);
+  --steam-green-hover:   linear-gradient(90deg, #8ed629 5%, #6aa621 95%);
+  --steam-green-text:    #d2efa9;
+  --steam-price-green:   #a4d007;
+  --steam-discount-bg:   #4c6b22;
+
+  /* Compatibilidad con variables previas */
+  --bg-deep:             var(--steam-panel-dark);
+  --bg-surface:          var(--steam-panel);
+  --bg-surface-alt:      #1e2d3f;
+  --border-subtle:       var(--steam-border);
+  --border-hover:        var(--steam-blue);
+  --accent-cyan:         var(--steam-blue);
+  --accent-emerald:      var(--steam-price-green);
+  --accent-indigo:       #4f6d9a;
+  --accent-teal:         #2d7393;
+  --text-primary:        var(--steam-text);
+  --text-muted:          var(--steam-text-muted);
+  --shadow-card:         0 8px 24px rgba(0, 0, 0, 0.45);
+  --shadow-glow:         0 0 18px rgba(102, 192, 244, 0.22);
 }
 
 /* ── Base y Tipografía ───────────────────────────────────────────────────── */
 body {
-  background-color: var(--bg-deep);
+  background-color: var(--steam-bg);
   background-image:
-    radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.07) 0%, transparent 40%),
-    radial-gradient(circle at 85% 80%, rgba(16, 185, 129, 0.06) 0%, transparent 40%);
-  color: var(--text-primary);
-  font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+    radial-gradient(ellipse at 50% 0%, rgba(42, 71, 94, 0.45) 0%, transparent 58%),
+    linear-gradient(180deg, #1b2838 0%, #141e2b 100%);
+  color: var(--steam-text);
+  font-family: "Motiva Sans", "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
   min-height: 100vh;
 }
 
+h1, h2, h3, h4, h5, h6 {
+  color: var(--steam-text-bright);
+}
+
 a {
-  color: var(--accent-cyan);
+  color: var(--steam-blue);
   text-decoration: none;
+  transition: color 0.15s ease;
 }
 
 a:hover {
-  color: #7dd3fc;
+  color: #ffffff;
 }
 
 .text-muted,
 .form-text {
-  color: var(--text-muted) !important;
+  color: var(--steam-text-muted) !important;
 }
 
-/* ── Barra de Navegación ─────────────────────────────────────────────────── */
+/* ── Header Global Estilo Steam ──────────────────────────────────────────── */
 .navbar,
 .navbar-steam {
-  background-color: rgba(11, 17, 32, 0.92) !important;
-  backdrop-filter: blur(12px);
-  border-bottom: 1px solid var(--border-subtle);
+  background-color: var(--steam-header) !important;
+  border-bottom: 1px solid rgba(102, 192, 244, 0.14);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
 }
 
 .navbar-brand {
-  font-weight: 700;
-  letter-spacing: 0.4px;
-  color: var(--text-primary) !important;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  color: #dcdedf !important;
+  text-transform: uppercase;
+  font-size: 1.05rem;
 }
 
 .navbar-brand span,
 .brand-accent {
-  color: var(--accent-cyan);
+  color: var(--steam-blue);
 }
 
-/* ── Tarjetas y Superficies ──────────────────────────────────────────────── */
+.navbar .nav-link {
+  color: #b8b6b4;
+  font-size: 0.9rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  padding: 0.5rem 0.85rem;
+}
+
+.navbar .nav-link:hover,
+.navbar .nav-link.active {
+  color: var(--steam-blue) !important;
+}
+
+/* ── Barra Secundaria de Tienda / Filtros ────────────────────────────────── */
+.steam-subnav {
+  background: linear-gradient(90deg, rgba(62, 103, 150, 0.92) 11%, rgba(58, 120, 177, 0.85) 32%, rgb(15, 33, 110) 100%);
+  border: 1px solid rgba(102, 192, 244, 0.25);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+  border-radius: 4px;
+}
+
+.steam-search-group {
+  background-color: var(--steam-search-bg);
+  border: 1px solid rgba(0, 0, 0, 0.35);
+  border-radius: 3px;
+  overflow: hidden;
+  box-shadow: inset 1px 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+.steam-search-input {
+  background-color: var(--steam-search-bg) !important;
+  border: none !important;
+  color: #ffffff !important;
+  font-style: italic;
+}
+
+.steam-search-input::placeholder {
+  color: rgba(255, 255, 255, 0.7) !important;
+}
+
+.steam-search-input:focus {
+  box-shadow: none !important;
+}
+
+.steam-search-btn {
+  background-color: var(--steam-blue-bright) !important;
+  border: none !important;
+  color: #0b1622 !important;
+  font-weight: 700;
+  padding: 0 0.9rem;
+}
+
+.steam-search-btn:hover {
+  background-color: var(--steam-blue) !important;
+  color: #09131d !important;
+}
+
+/* ── Paneles y Tarjetas Oscuras ──────────────────────────────────────────── */
 .card,
 .surface-card {
-  background-color: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
-  border-radius: 14px;
-  color: var(--text-primary);
+  background-color: var(--steam-panel);
+  border: 1px solid var(--steam-border);
+  border-radius: 4px;
+  color: var(--steam-text);
   box-shadow: var(--shadow-card);
+}
+
+.card-dark-inner {
+  background-color: var(--steam-panel-dark);
+  border: 1px solid var(--steam-border);
+  border-radius: 4px;
 }
 
 .card-header,
 .card-footer {
-  background-color: rgba(255, 255, 255, 0.02);
-  border-color: var(--border-subtle);
+  background-color: var(--steam-panel-dark);
+  border-color: var(--steam-border);
+}
+
+/* ── Bloque Destacados y Recomendados ────────────────────────────────────── */
+.steam-featured-box {
+  background-color: var(--steam-panel-dark);
+  border: 1px solid var(--steam-border);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+  border-radius: 4px;
+  overflow: hidden;
+  position: relative;
+}
+
+.steam-featured-cover {
+  width: 100%;
+  height: 340px;
+  object-fit: cover;
+  display: block;
+  cursor: pointer;
+  background-color: #0c131c;
+}
+
+.steam-featured-info {
+  background: linear-gradient(135deg, #16202d 0%, #0f1722 100%);
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.steam-arrow-btn {
+  width: 38px;
+  height: 54px;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.65) 0%, rgba(0, 0, 0, 0.3) 100%);
+  border: 1px solid rgba(102, 192, 244, 0.25);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 3px;
+  transition: background 0.18s ease, border-color 0.18s ease;
+}
+
+.steam-arrow-btn:hover {
+  background: rgba(102, 192, 244, 0.25);
+  border-color: var(--steam-blue);
+  color: #ffffff;
+}
+
+.steam-dot {
+  width: 16px;
+  height: 8px;
+  border-radius: 2px;
+  background-color: rgba(255, 255, 255, 0.22);
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.steam-dot.active {
+  background-color: var(--steam-blue);
+}
+
+/* ── Banner Tarjetas de Regalo Steam ─────────────────────────────────────── */
+.steam-gift-banner {
+  background: linear-gradient(90deg, #1e3750 0%, #2b5478 50%, #1a3147 100%);
+  border: 1px solid #3c6e97;
+  border-radius: 4px;
+  padding: 1rem 1.4rem;
+  cursor: pointer;
+  transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+
+.steam-gift-banner:hover {
+  border-color: var(--steam-blue);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(102, 192, 244, 0.18);
+}
+
+/* ── Pestañas Estilo Steam ───────────────────────────────────────────────── */
+.steam-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  border-bottom: 1px solid var(--steam-border);
+  padding-bottom: 0.25rem;
+}
+
+.steam-tab {
+  background-color: rgba(16, 24, 34, 0.75);
+  color: #8f98a0;
+  border: 1px solid transparent;
+  border-radius: 3px 3px 0 0;
+  padding: 0.55rem 1rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.steam-tab:hover {
+  color: #ffffff;
+  background-color: rgba(42, 71, 94, 0.45);
+}
+
+.steam-tab.active {
+  background-color: #2a475e;
+  color: #ffffff;
+  border-color: var(--steam-blue);
+  box-shadow: 0 -2px 0 var(--steam-blue) inset;
 }
 
 /* ── Tarjetas de Juegos ──────────────────────────────────────────────────── */
 .game-card {
-  background-color: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
-  border-radius: 14px;
+  background-color: var(--steam-panel);
+  border: 1px solid var(--steam-border);
+  border-radius: 4px;
   overflow: hidden;
-  transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
   height: 100%;
   display: flex;
   flex-direction: column;
+  box-shadow: var(--shadow-card);
 }
 
 .game-card:hover {
   transform: translateY(-4px);
-  border-color: var(--border-hover);
+  border-color: var(--steam-blue);
   box-shadow: var(--shadow-card), var(--shadow-glow);
 }
 
 .game-card-img-wrapper {
   position: relative;
   overflow: hidden;
-  background-color: var(--bg-deep);
+  background-color: var(--steam-panel-dark);
   aspect-ratio: 16 / 9;
 }
 
@@ -108,7 +309,8 @@ a:hover {
   width: 100%;
   height: 185px;
   object-fit: cover;
-  transition: transform 0.35s ease;
+  cursor: pointer;
+  transition: transform 0.3s ease;
 }
 
 .game-card:hover .game-card-img,
@@ -117,41 +319,97 @@ a:hover {
 }
 
 .game-card-body {
-  padding: 1rem 1.15rem;
+  padding: 1rem;
   display: flex;
   flex-direction: column;
   flex: 1 1 auto;
+  background: linear-gradient(180deg, #16202d 0%, #101822 100%);
 }
 
 .game-card-title {
-  font-size: 1.05rem;
-  font-weight: 600;
-  color: var(--text-primary);
+  font-size: 1rem;
+  font-weight: 700;
+  color: #ffffff;
   margin-bottom: 0.35rem;
+  cursor: pointer;
+}
+
+.game-card-title:hover {
+  color: var(--steam-blue);
 }
 
 .game-price {
-  font-size: 1.2rem;
+  font-size: 1.15rem;
   font-weight: 700;
-  color: var(--accent-emerald);
+  color: var(--steam-price-green);
+  background-color: rgba(76, 107, 34, 0.28);
+  border: 1px solid rgba(164, 208, 7, 0.3);
+  padding: 0.15rem 0.55rem;
+  border-radius: 2px;
 }
 
 .game-stock-badge {
-  font-size: 0.75rem;
+  font-size: 0.74rem;
   font-weight: 600;
-  padding: 0.25rem 0.55rem;
-  border-radius: 999px;
-  background-color: rgba(56, 189, 248, 0.12);
-  color: var(--accent-cyan);
-  border: 1px solid rgba(56, 189, 248, 0.25);
+  padding: 0.22rem 0.5rem;
+  border-radius: 2px;
+  background-color: rgba(102, 192, 244, 0.14);
+  color: var(--steam-blue);
+  border: 1px solid rgba(102, 192, 244, 0.28);
+}
+
+.btn-wishlist {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 3;
+  width: 34px;
+  height: 34px;
+  border-radius: 3px;
+  background-color: rgba(16, 24, 34, 0.85);
+  border: 1px solid var(--steam-border);
+  color: #c7d5e0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s ease;
+}
+
+.btn-wishlist:hover,
+.btn-wishlist.active {
+  border-color: #f43f5e;
+  color: #fb7185;
+  background-color: rgba(23, 29, 37, 0.95);
+}
+
+/* ── Caja de Clave Steam Copiable ────────────────────────────────────────── */
+.steam-key-box {
+  background: linear-gradient(135deg, #1b2d17 0%, #101822 100%);
+  border: 1px solid #6aa621;
+  border-radius: 4px;
+  padding: 1.15rem 1.25rem;
+  box-shadow: 0 0 20px rgba(117, 176, 34, 0.18);
+}
+
+.steam-key-code {
+  font-family: "Cascadia Code", "Consolas", monospace;
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+  color: #d2efa9;
+  background-color: #0d141d;
+  border: 1px solid var(--steam-border);
+  padding: 0.5rem 0.9rem;
+  border-radius: 3px;
+  user-select: all;
 }
 
 /* ── Carrito de Compras ──────────────────────────────────────────────────── */
 .cart-panel,
 .cart-summary {
-  background-color: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
-  border-radius: 14px;
+  background-color: var(--steam-panel);
+  border: 1px solid var(--steam-border);
+  border-radius: 4px;
   padding: 1.25rem;
   box-shadow: var(--shadow-card);
 }
@@ -162,7 +420,7 @@ a:hover {
   justify-content: space-between;
   gap: 0.75rem;
   padding: 0.85rem 0;
-  border-bottom: 1px solid var(--border-subtle);
+  border-bottom: 1px solid var(--steam-border);
 }
 
 .cart-item:last-child {
@@ -170,11 +428,11 @@ a:hover {
 }
 
 .cart-item-img {
-  width: 64px;
+  width: 68px;
   height: 44px;
-  border-radius: 8px;
+  border-radius: 3px;
   object-fit: cover;
-  border: 1px solid var(--border-subtle);
+  border: 1px solid var(--steam-border);
 }
 
 .cart-total-row {
@@ -183,136 +441,145 @@ a:hover {
   align-items: center;
   padding-top: 0.9rem;
   margin-top: 0.6rem;
-  border-top: 1px dashed var(--border-subtle);
+  border-top: 1px dashed var(--steam-border);
   font-size: 1.15rem;
   font-weight: 700;
-  color: var(--accent-emerald);
+  color: var(--steam-price-green);
 }
 
 .cart-qty-control {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  background-color: var(--bg-deep);
-  border: 1px solid var(--border-subtle);
-  border-radius: 8px;
+  background-color: var(--steam-panel-dark);
+  border: 1px solid var(--steam-border);
+  border-radius: 3px;
   padding: 0.2rem 0.45rem;
 }
 
 /* ── Badges Personalizados (Estado de Pedidos) ───────────────────────────── */
 .bg-indigo {
-  background-color: var(--accent-indigo) !important;
+  background-color: #3d5a80 !important;
   color: #ffffff !important;
 }
 
 .bg-teal {
-  background-color: var(--accent-teal) !important;
-  color: #0b1120 !important;
+  background-color: #2a475e !important;
+  color: #66c0f4 !important;
   font-weight: 600;
 }
 
-/* ── Botones ─────────────────────────────────────────────────────────────── */
-.btn-cyan,
-.btn-primary {
-  background-color: var(--accent-cyan);
-  border-color: var(--accent-cyan);
-  color: #0b1120;
-  font-weight: 600;
-}
-
-.btn-cyan:hover,
-.btn-primary:hover,
-.btn-primary:focus {
-  background-color: #0ea5e9;
-  border-color: #0ea5e9;
-  color: #0b1120;
-}
-
-.btn-emerald,
+/* ── Botones Estilo Steam ────────────────────────────────────────────────── */
+.btn-steam-green,
+.btn-primary,
 .btn-success {
-  background-color: var(--accent-emerald);
-  border-color: var(--accent-emerald);
-  color: #06281e;
+  background: var(--steam-green-grad) !important;
+  border: 1px solid #588a1b !important;
+  color: var(--steam-green-text) !important;
   font-weight: 600;
+  border-radius: 2px;
+  text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.35);
 }
 
-.btn-emerald:hover,
-.btn-success:hover {
-  background-color: #059669;
-  border-color: #059669;
-  color: #ffffff;
+.btn-steam-green:hover,
+.btn-primary:hover,
+.btn-primary:focus,
+.btn-success:hover,
+.btn-success:focus {
+  background: var(--steam-green-hover) !important;
+  border-color: #8ed629 !important;
+  color: #ffffff !important;
+}
+
+.btn-cyan {
+  background-color: var(--steam-blue-bright);
+  border-color: var(--steam-blue-bright);
+  color: #0b1622;
+  font-weight: 600;
+  border-radius: 2px;
+}
+
+.btn-cyan:hover {
+  background-color: var(--steam-blue);
+  border-color: var(--steam-blue);
+  color: #0b1622;
 }
 
 .btn-outline-cyan {
-  color: var(--accent-cyan);
-  border-color: var(--accent-cyan);
+  color: var(--steam-blue);
+  border-color: var(--steam-border);
+  background-color: rgba(102, 192, 244, 0.1);
+  border-radius: 2px;
 }
 
 .btn-outline-cyan:hover {
-  background-color: var(--accent-cyan);
-  color: #0b1120;
+  background-color: var(--steam-blue);
+  border-color: var(--steam-blue);
+  color: #0e1925;
 }
 
 /* ── Formularios y Tablas Oscuras ────────────────────────────────────────── */
 .form-control,
 .form-select {
-  background-color: var(--bg-deep);
-  border: 1px solid var(--border-subtle);
-  color: var(--text-primary);
-  border-radius: 10px;
+  background-color: var(--steam-panel-dark);
+  border: 1px solid var(--steam-border);
+  color: #ffffff;
+  border-radius: 3px;
 }
 
 .form-control:focus,
 .form-select:focus {
-  background-color: var(--bg-deep);
-  border-color: var(--accent-cyan);
-  color: var(--text-primary);
-  box-shadow: 0 0 0 0.2rem rgba(56, 189, 248, 0.2);
+  background-color: var(--steam-panel-dark);
+  border-color: var(--steam-blue);
+  color: #ffffff;
+  box-shadow: 0 0 0 0.2rem rgba(102, 192, 244, 0.22);
 }
 
 .form-control::placeholder {
-  color: var(--text-muted);
+  color: var(--steam-text-muted);
 }
 
 .table {
   --bs-table-bg: transparent;
-  --bs-table-color: var(--text-primary);
-  --bs-table-border-color: var(--border-subtle);
-  --bs-table-hover-bg: rgba(56, 189, 248, 0.06);
-  --bs-table-hover-color: var(--text-primary);
+  --bs-table-color: var(--steam-text);
+  --bs-table-border-color: var(--steam-border);
+  --bs-table-hover-bg: rgba(102, 192, 244, 0.08);
+  --bs-table-hover-color: #ffffff;
 }
 
 .modal-content {
-  background-color: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
-  color: var(--text-primary);
-  border-radius: 16px;
+  background: linear-gradient(180deg, #1b2838 0%, #101822 100%);
+  border: 1px solid var(--steam-border);
+  color: var(--steam-text);
+  border-radius: 4px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.7);
 }
 
 .modal-header,
 .modal-footer {
-  border-color: var(--border-subtle);
+  background-color: var(--steam-header);
+  border-color: var(--steam-border);
 }
 
 .btn-close {
   filter: invert(1) grayscale(100%) brightness(200%);
 }
 
-/* ── Scrollbar Sutil ─────────────────────────────────────────────────────── */
+/* ── Scrollbar Estilo Steam ──────────────────────────────────────────────── */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 
 ::-webkit-scrollbar-track {
-  background: var(--bg-deep);
+  background: var(--steam-panel-dark);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #273654;
-  border-radius: 4px;
+  background: var(--steam-border);
+  border-radius: 2px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--accent-cyan);
+  background: var(--steam-blue);
 }

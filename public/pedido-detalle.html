@@ -107,6 +107,26 @@
         </div>
       </section>
 
+      <!-- Recuadro de Clave Steam Entregada -->
+      <section id="bloque-clave-steam" class="steam-key-box mb-4 d-none">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+          <div>
+            <div class="small text-uppercase fw-bold" style="color: var(--steam-price-green); letter-spacing: 0.6px;">
+              <i class="bi bi-steam me-1"></i>Clave Steam / Código de Activación Entregado
+            </div>
+            <div class="small text-muted">
+              Canjea este código en tu cliente de Steam (Productos &rarr; Activar un producto en Steam).
+            </div>
+          </div>
+          <div class="d-flex flex-wrap align-items-center gap-2">
+            <code id="texto-clave-steam" class="steam-key-code"></code>
+            <button type="button" class="btn btn-steam-green btn-sm px-3 py-2" onclick="copiarClaveSteam()">
+              <i class="bi bi-clipboard-check me-1"></i>Copiar Clave
+            </button>
+          </div>
+        </div>
+      </section>
+
       <div class="row g-4">
         <!-- Tabla de productos -->
         <div class="col-lg-7">
@@ -225,6 +245,14 @@
       document.getElementById("pedido-pago").textContent = metodoPago;
       document.getElementById("pedido-notas").textContent = pedido.notas ? `Notas: ${pedido.notas}` : "Sin notas adicionales";
 
+      const bloqueClave = document.getElementById("bloque-clave-steam");
+      if (pedido.estado === "entregado" && pedido.clave_entrega) {
+        document.getElementById("texto-clave-steam").textContent = pedido.clave_entrega;
+        bloqueClave.classList.remove("d-none");
+      } else {
+        bloqueClave.classList.add("d-none");
+      }
+
       const compContenido = document.getElementById("pedido-comprobante-contenido");
       if (pedido.comprobante_url) {
         compContenido.innerHTML = `
@@ -284,6 +312,17 @@
             </div>
           `;
         }).join("");
+      }
+    }
+
+    async function copiarClaveSteam() {
+      const codigo = document.getElementById("texto-clave-steam").textContent.trim();
+      if (!codigo) return;
+      try {
+        await navigator.clipboard.writeText(codigo);
+        mostrarToast("Clave Steam copiada al portapapeles", "success");
+      } catch {
+        mostrarToast("No se pudo copiar automáticamente. Cópiala manualmente.", "warning");
       }
     }
 

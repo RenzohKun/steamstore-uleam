@@ -153,6 +153,30 @@
               </div>
 
               <div class="mt-auto pt-2 border-top border-secondary-subtle">
+                ${puedeEntregar ? `
+                  <div class="mb-2">
+                    <label for="clave-${escaparHtml(p.id)}" class="form-label small text-muted mb-1">
+                      Clave Steam / Código de Entrega
+                    </label>
+                    <div class="input-group input-group-sm">
+                      <input
+                        type="text"
+                        id="clave-${escaparHtml(p.id)}"
+                        class="form-control"
+                        placeholder="Ej. STEAM-94XK2-ULEAM"
+                        value="${escaparHtml(p.clave_entrega || "")}"
+                      />
+                      <button
+                        type="button"
+                        class="btn btn-outline-cyan"
+                        onclick="generarClaveEnInput('clave-${escaparHtml(p.id)}')"
+                      >
+                        <i class="bi bi-magic me-1"></i>Generar Clave
+                      </button>
+                    </div>
+                  </div>
+                ` : ""}
+
                 <div class="row g-2 align-items-center">
                   <div class="col-sm-6">
                     <div class="input-group input-group-sm">
@@ -212,11 +236,29 @@
       }
     }
 
+    function generarCodigoSteam() {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      const bloque = () => Array.from({ length: 4 }, () => chars[Math.floor(Math.random() * chars.length)]).join("");
+      return `STEAM-${bloque()}-${bloque()}`;
+    }
+
+    function generarClaveEnInput(inputId) {
+      const input = document.getElementById(inputId);
+      if (input) input.value = generarCodigoSteam();
+    }
+
     async function confirmarEntrega(pedidoId) {
       const pedido = entregasCache.find((p) => p.id === pedidoId);
       if (!pedido) return;
 
-      const confirmado = window.confirm(`¿Confirmas la entrega del pedido #${pedidoId.slice(0, 6).toUpperCase()}?`);
+      const claveInput = document.getElementById(`clave-${pedidoId}`);
+      const clave_entrega = claveInput ? claveInput.value.trim() : "";
+      if (!clave_entrega) {
+        mostrarToast("Ingresa o genera la Clave Steam / Código de Entrega antes de confirmar.", "warning");
+        return;
+      }
+
+      const confirmado = window.confirm(`¿Confirmas la entrega del pedido #${pedidoId.slice(0, 6).toUpperCase()} con clave ${clave_entrega}?`);
       if (!confirmado) return;
 
       try {
@@ -225,7 +267,8 @@
           pedido,
           "entregado",
           usuarioSesion.uid,
-          "Entregado por el despachador"
+          "Entregado por el despachador",
+          { clave_entrega }
         );
         mostrarToast("¡Entrega confirmada con éxito!", "success");
         await cargarEntregas();

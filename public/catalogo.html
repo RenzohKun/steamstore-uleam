@@ -3,16 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Catálogo de Juegos y Claves — SteamStore ULEAM</title>
+  <title>Tienda SteamStore ULEAM</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
   <link href="/css/style.css" rel="stylesheet" />
 </head>
 <body class="d-flex flex-column min-vh-100">
+  <!-- Header Global Estilo Steam (#171d25) -->
   <nav class="navbar navbar-expand-lg sticky-top">
     <div class="container">
       <a class="navbar-brand d-flex align-items-center gap-2" href="/catalogo.html">
-        <i class="bi bi-steam fs-4" style="color: var(--accent-cyan);"></i>
+        <i class="bi bi-steam fs-4" style="color: var(--steam-blue);"></i>
         <span>SteamStore <span class="brand-accent">ULEAM</span></span>
       </a>
 
@@ -23,8 +24,8 @@
       <div class="collapse navbar-collapse" id="navbarContenido">
         <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-3">
           <li class="nav-item">
-            <a class="nav-link active fw-semibold text-white" href="/catalogo.html">
-              <i class="bi bi-grid-fill me-1" style="color: var(--accent-cyan);"></i>Catálogo
+            <a class="nav-link active fw-semibold" href="/catalogo.html">
+              <i class="bi bi-shop me-1"></i>Tienda
             </a>
           </li>
           <li class="nav-item">
@@ -35,14 +36,19 @@
         </ul>
 
         <div class="d-flex flex-wrap align-items-center gap-2">
-          <span class="badge rounded-pill px-3 py-2 border border-secondary-subtle text-light" style="background: var(--bg-surface);">
-            <i class="bi bi-person-circle me-1" style="color: var(--accent-cyan);"></i>
+          <span class="badge px-3 py-2 border border-secondary-subtle text-light" style="background: var(--steam-panel);">
+            <i class="bi bi-person-circle me-1" style="color: var(--steam-blue);"></i>
             <span id="nav-usuario-nombre">Cargando...</span>
           </span>
 
-          <a href="/carrito.html" class="btn btn-outline-cyan btn-sm position-relative px-3">
+          <button type="button" id="btn-nav-wishlist" class="btn btn-outline-cyan btn-sm px-3" onclick="irAListaDeseados()">
+            <i class="bi bi-heart-fill text-danger me-1"></i>Deseados
+            <span id="badge-wishlist" class="badge text-bg-secondary ms-1">0</span>
+          </button>
+
+          <a href="/carrito.html" class="btn btn-steam-green btn-sm position-relative px-3">
             <i class="bi bi-cart3 me-1"></i>Carrito
-            <span id="badge-carrito" class="badge rounded-pill text-bg-success ms-1">0</span>
+            <span id="badge-carrito" class="badge text-bg-dark ms-1">0</span>
           </a>
 
           <button type="button" class="btn btn-outline-danger btn-sm" onclick="cerrarSesion()">
@@ -54,33 +60,35 @@
   </nav>
 
   <main class="container py-4 flex-grow-1">
-    <section class="card p-4 mb-4">
-      <div class="row align-items-center g-3">
-        <div class="col-lg-7">
-          <span class="badge bg-indigo mb-2">Comunidad Gamer ULEAM</span>
-          <h1 class="h3 fw-bold mb-1">Catálogo de Juegos Steam y Gift Cards</h1>
-          <p class="text-muted mb-0">
-            Adquiere claves digitales originales y tarjetas de saldo para estudiantes de la ULEAM.
-          </p>
-        </div>
+    <!-- Barra Secundaria de Tienda / Filtros Estilo Steam -->
+    <section class="steam-subnav p-2 px-md-3 mb-4">
+      <div class="row align-items-center g-2">
         <div class="col-lg-5">
+          <div class="d-flex align-items-center gap-2 text-white">
+            <i class="bi bi-controller fs-5"></i>
+            <span class="fw-semibold small text-uppercase" style="letter-spacing: 0.6px;">
+              Tienda Digital para Estudiantes de la ULEAM
+            </span>
+          </div>
+        </div>
+        <div class="col-lg-7">
           <div class="row g-2">
             <div class="col-12 col-sm-7">
-              <div class="input-group">
-                <span class="input-group-text bg-transparent border-secondary-subtle text-muted">
-                  <i class="bi bi-search"></i>
-                </span>
+              <div class="input-group input-group-sm steam-search-group">
                 <input
                   type="text"
                   id="filtro-busqueda"
-                  class="form-control"
-                  placeholder="Buscar juego o producto..."
+                  class="form-control steam-search-input"
+                  placeholder="buscar en la tienda..."
                 />
+                <button class="btn steam-search-btn" type="button" onclick="renderizarProductos()" aria-label="Buscar">
+                  <i class="bi bi-search"></i>
+                </button>
               </div>
             </div>
             <div class="col-12 col-sm-5">
-              <select id="filtro-categoria" class="form-select">
-                <option value="">Todas las categorías</option>
+              <select id="filtro-categoria" class="form-select form-select-sm">
+                <option value="">Todos los géneros</option>
               </select>
             </div>
           </div>
@@ -88,23 +96,190 @@
       </div>
     </section>
 
+    <!-- Estado de carga -->
     <div id="estado-carga" class="text-center py-5">
       <div class="spinner-border text-info" role="status"></div>
       <p class="text-muted mt-2 mb-0">Cargando catálogo de SteamStore ULEAM...</p>
     </div>
 
-    <div id="contenedor-productos" class="row g-4 d-none"></div>
+    <!-- Contenido Principal -->
+    <div id="contenido-tienda" class="d-none">
+      <!-- Bloque Destacados y Recomendados -->
+      <section id="bloque-destacados" class="mb-4 d-none">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <h1 class="h6 text-uppercase fw-bold mb-0" style="letter-spacing: 1px; color: #ffffff;">
+            Destacados y Recomendados
+          </h1>
+          <div class="d-flex align-items-center gap-2">
+            <button type="button" class="steam-arrow-btn" style="height: 32px; width: 32px;" onclick="rotarDestacado(-1)" title="Anterior">
+              <i class="bi bi-chevron-left"></i>
+            </button>
+            <button type="button" class="steam-arrow-btn" style="height: 32px; width: 32px;" onclick="rotarDestacado(1)" title="Siguiente">
+              <i class="bi bi-chevron-right"></i>
+            </button>
+          </div>
+        </div>
 
-    <div id="sin-resultados" class="card p-5 text-center d-none">
-      <i class="bi bi-controller fs-1 text-muted mb-2"></i>
-      <h2 class="h5 fw-semibold">No se encontraron productos</h2>
-      <p class="text-muted small mb-0">Prueba con otro término de búsqueda o cambia la categoría seleccionada.</p>
+        <div class="steam-featured-box">
+          <div class="row g-0 align-items-stretch">
+            <div class="col-lg-7 position-relative">
+              <div id="destacado-cover-wrap" onclick="abrirDetalleDestacado()" style="cursor: pointer;"></div>
+            </div>
+            <div class="col-lg-5">
+              <div class="steam-featured-info">
+                <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                  <div class="d-flex flex-wrap gap-1">
+                    <span id="destacado-categoria" class="badge bg-teal">Género</span>
+                    <span id="destacado-formato" class="badge bg-indigo">Juego</span>
+                  </div>
+                  <button type="button" id="destacado-btn-wishlist" class="btn btn-outline-danger btn-sm" onclick="toggleWishlistDestacado()">
+                    <i class="bi bi-heart"></i>
+                  </button>
+                </div>
+
+                <h2 id="destacado-titulo" class="h3 fw-bold mb-2" style="cursor: pointer;" onclick="abrirDetalleDestacado()">
+                  Juego Destacado
+                </h2>
+                <p id="destacado-descripcion" class="text-muted small mb-3">
+                  Activación digital oficial para comunidad estudiantil ULEAM
+                </p>
+
+                <div class="mb-3">
+                  <span id="destacado-stock" class="game-stock-badge">Stock: 0</span>
+                </div>
+
+                <div class="mt-auto pt-3 border-top border-secondary-subtle d-flex flex-wrap justify-content-between align-items-center gap-2">
+                  <span id="destacado-precio" class="game-price fs-4">$0.00</span>
+                  <button type="button" id="destacado-btn-carrito" class="btn btn-steam-green px-3 py-2" onclick="agregarDestacadoAlCarrito()">
+                    <i class="bi bi-cart-plus me-1"></i>Añadir al carrito
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="destacado-dots" class="d-flex justify-content-center gap-2 mt-2"></div>
+      </section>
+
+      <!-- Banner Tarjetas de Regalo Digital ULEAM -->
+      <section class="steam-gift-banner mb-4" onclick="activarPestana('tarjetas')" role="button" tabindex="0">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+          <div class="d-flex align-items-center gap-3">
+            <div class="rounded d-flex align-items-center justify-content-center"
+                 style="width: 54px; height: 42px; background: rgba(102, 192, 244, 0.16); border: 1px solid var(--steam-blue);">
+              <i class="bi bi-gift-fill fs-4" style="color: var(--steam-blue);"></i>
+            </div>
+            <div>
+              <div class="fw-bold text-white fs-5">Envía una Tarjeta de Regalo Digital ULEAM</div>
+              <div class="small" style="color: #c7d5e0;">
+                Recarga saldo Steam al instante para ti o tus compañeros de facultad. Haz clic para filtrar tarjetas.
+              </div>
+            </div>
+          </div>
+          <span class="btn btn-cyan btn-sm">
+            Ver Tarjetas de Regalo <i class="bi bi-arrow-right ms-1"></i>
+          </span>
+        </div>
+      </section>
+
+      <!-- Pestañas Estilo Steam -->
+      <section id="seccion-pestanas" class="mb-3">
+        <div class="steam-tabs" role="tablist">
+          <button type="button" class="steam-tab active" data-tab="todos" onclick="activarPestana('todos')">
+            Todos
+          </button>
+          <button type="button" class="steam-tab" data-tab="juegos" onclick="activarPestana('juegos')">
+            Juegos Steam
+          </button>
+          <button type="button" class="steam-tab" data-tab="tarjetas" onclick="activarPestana('tarjetas')">
+            Tarjetas de Regalo
+          </button>
+          <button type="button" class="steam-tab" data-tab="ultimas" onclick="activarPestana('ultimas')">
+            Últimas Unidades
+          </button>
+          <button type="button" class="steam-tab" data-tab="deseados" onclick="activarPestana('deseados')">
+            <i class="bi bi-heart-fill text-danger me-1"></i>Lista de Deseados
+          </button>
+        </div>
+      </section>
+
+      <!-- Grilla de productos -->
+      <div id="contenedor-productos" class="row g-4"></div>
+
+      <div id="sin-resultados" class="card p-5 text-center d-none">
+        <i class="bi bi-controller fs-1 text-muted mb-2"></i>
+        <h2 class="h5 fw-semibold">No se encontraron productos</h2>
+        <p class="text-muted small mb-0">Prueba con otro término de búsqueda, género o pestaña seleccionada.</p>
+      </div>
     </div>
   </main>
 
-  <footer class="border-top border-secondary-subtle py-3 mt-auto">
+  <!-- Modal Detalle del Juego Estilo Steam -->
+  <div class="modal fade" id="modalDetalleJuego" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <div class="d-flex align-items-center gap-2">
+            <i class="bi bi-steam fs-5" style="color: var(--steam-blue);"></i>
+            <h2 class="modal-title h5 fw-bold mb-0" id="modal-juego-titulo">Detalle del Producto</h2>
+          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+
+        <div class="modal-body p-4">
+          <div class="row g-4">
+            <div class="col-md-6">
+              <div id="modal-juego-cover" class="rounded overflow-hidden border border-secondary-subtle" style="background: var(--steam-panel-dark);"></div>
+            </div>
+            <div class="col-md-6 d-flex flex-column">
+              <div class="d-flex flex-wrap gap-2 mb-2">
+                <span id="modal-juego-categoria" class="badge bg-teal">Categoría</span>
+                <span id="modal-juego-formato" class="badge bg-indigo">Juego</span>
+              </div>
+
+              <h3 id="modal-juego-nombre" class="h4 fw-bold text-white mb-2"></h3>
+
+              <p id="modal-juego-descripcion" class="small text-muted mb-3"></p>
+
+              <div class="mb-3 d-flex align-items-center gap-2">
+                <span id="modal-juego-stock" class="game-stock-badge">Stock: 0</span>
+                <button type="button" id="modal-btn-wishlist" class="btn btn-outline-danger btn-sm" onclick="toggleWishlistModal()">
+                  <i class="bi bi-heart me-1"></i><span>Lista de deseados</span>
+                </button>
+              </div>
+
+              <div class="mt-auto p-3 rounded border border-secondary-subtle" style="background: var(--steam-panel-dark);">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                  <span class="small text-muted">Precio unitario</span>
+                  <span id="modal-juego-precio" class="game-price fs-4">$0.00</span>
+                </div>
+
+                <div class="d-flex gap-2 align-items-center">
+                  <label for="modal-juego-cantidad" class="small text-muted mb-0">Cant.</label>
+                  <input
+                    type="number"
+                    id="modal-juego-cantidad"
+                    class="form-control form-control-sm text-center"
+                    style="width: 78px;"
+                    min="1"
+                    value="1"
+                  />
+                  <button type="button" id="modal-btn-agregar" class="btn btn-steam-green flex-grow-1" onclick="agregarDesdeModal()">
+                    <i class="bi bi-cart-plus me-1"></i>Añadir al carrito
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="border-top border-secondary-subtle py-3 mt-auto" style="background: var(--steam-header);">
     <div class="container text-center text-muted small">
-      SteamStore ULEAM &mdash; Plataforma Universitaria de Claves Digitales
+      SteamStore ULEAM &mdash; Tienda Digital Universitaria de Claves Steam y Tarjetas de Regalo
     </div>
   </footer>
 
@@ -118,8 +293,14 @@
 
   <script>
     const CLAVE_CARRITO = "steamstore_carrito";
+    const CLAVE_WISHLIST = "steamstore_wishlist";
+
     let todosLosProductos = [];
     let mapaCategorias = {};
+    let pestanaActiva = "todos";
+    let indiceDestacado = 0;
+    let productoModalActual = null;
+    let modalDetalleInstancia = null;
 
     function obtenerCarrito() {
       try {
@@ -143,6 +324,53 @@
       if (badge) badge.textContent = totalItems;
     }
 
+    function obtenerWishlist() {
+      try {
+        const raw = localStorage.getItem(CLAVE_WISHLIST);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function guardarWishlist(lista) {
+      localStorage.setItem(CLAVE_WISHLIST, JSON.stringify(lista));
+      actualizarBadgeWishlist();
+    }
+
+    function actualizarBadgeWishlist() {
+      const badge = document.getElementById("badge-wishlist");
+      if (badge) badge.textContent = obtenerWishlist().length;
+    }
+
+    function estaEnWishlist(productoId) {
+      return obtenerWishlist().includes(productoId);
+    }
+
+    function toggleWishlist(productoId, event) {
+      if (event) event.stopPropagation();
+      const prod = todosLosProductos.find((p) => p.id === productoId);
+      const lista = obtenerWishlist();
+      const idx = lista.indexOf(productoId);
+
+      if (idx >= 0) {
+        lista.splice(idx, 1);
+        guardarWishlist(lista);
+        mostrarToast(`"${prod ? prod.nombre : "Producto"}" quitado de tu Lista de Deseados.`, "info");
+      } else {
+        lista.push(productoId);
+        guardarWishlist(lista);
+        mostrarToast(`"${prod ? prod.nombre : "Producto"}" añadido a tu Lista de Deseados.`, "success");
+      }
+
+      renderizarDestacado();
+      renderizarProductos();
+      if (productoModalActual && productoModalActual.id === productoId) {
+        actualizarBotonWishlistModal(productoId);
+      }
+    }
+
     function escaparHtml(texto) {
       const div = document.createElement("div");
       div.textContent = texto ?? "";
@@ -158,9 +386,198 @@
       return "General";
     }
 
+    function obtenerFormatoProducto(producto) {
+      if (producto.unidad === "Tarjeta de regalo" || producto.unidad === "Gift Card") {
+        return "Tarjeta de regalo";
+      }
+      if (producto.unidad === "Juego" || producto.unidad === "Clave Steam") {
+        return producto.unidad === "Juego" ? "Juego" : "Juego";
+      }
+      return producto.unidad || "Juego";
+    }
+
+    function esTarjetaRegalo(producto) {
+      const unidad = (producto.unidad || "").toLowerCase();
+      const cat = obtenerNombreCategoria(producto).toLowerCase();
+      return unidad.includes("tarjeta") || unidad.includes("gift") || cat.includes("gift");
+    }
+
+    function activarPestana(tab) {
+      pestanaActiva = tab;
+      document.querySelectorAll(".steam-tab").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.tab === tab);
+      });
+      renderizarProductos();
+    }
+
+    function irAListaDeseados() {
+      activarPestana("deseados");
+      document.getElementById("seccion-pestanas")?.scrollIntoView({ behavior: "smooth" });
+    }
+
+    function obtenerProductosDestacados() {
+      const conStock = todosLosProductos.filter((p) => Number(p.stock_actual || 0) > 0);
+      return conStock.length > 0 ? conStock : todosLosProductos;
+    }
+
+    function rotarDestacado(delta) {
+      const lista = obtenerProductosDestacados();
+      if (lista.length === 0) return;
+      indiceDestacado = (indiceDestacado + delta + lista.length) % lista.length;
+      renderizarDestacado();
+    }
+
+    function irADestacado(idx) {
+      const lista = obtenerProductosDestacados();
+      if (lista.length === 0) return;
+      indiceDestacado = idx % lista.length;
+      renderizarDestacado();
+    }
+
+    function renderizarDestacado() {
+      const bloque = document.getElementById("bloque-destacados");
+      const lista = obtenerProductosDestacados();
+      if (lista.length === 0) {
+        bloque.classList.add("d-none");
+        return;
+      }
+
+      bloque.classList.remove("d-none");
+      if (indiceDestacado >= lista.length) indiceDestacado = 0;
+      const prod = lista[indiceDestacado];
+      const stock = Number(prod.stock_actual || 0);
+      const agotado = stock <= 0;
+      const enWishlist = estaEnWishlist(prod.id);
+
+      document.getElementById("destacado-cover-wrap").innerHTML = prod.imagen_url
+        ? `<img src="${escaparHtml(prod.imagen_url)}" alt="${escaparHtml(prod.nombre)}" class="steam-featured-cover" />`
+        : `<div class="steam-featured-cover d-flex flex-column align-items-center justify-content-center">
+             <i class="bi bi-controller" style="font-size: 4rem; color: var(--steam-blue);"></i>
+             <span class="text-muted small mt-2">Portada SteamStore ULEAM</span>
+           </div>`;
+
+      document.getElementById("destacado-categoria").textContent = obtenerNombreCategoria(prod);
+      document.getElementById("destacado-formato").textContent = obtenerFormatoProducto(prod);
+      document.getElementById("destacado-titulo").textContent = prod.nombre || "Producto";
+      document.getElementById("destacado-descripcion").textContent =
+        prod.descripcion && prod.descripcion.trim()
+          ? prod.descripcion
+          : "Activación digital oficial para comunidad estudiantil ULEAM";
+
+      const badgeStock = document.getElementById("destacado-stock");
+      badgeStock.textContent = agotado ? "Agotado" : `Stock: ${stock}`;
+      badgeStock.className = `game-stock-badge ${agotado ? "text-danger border-danger" : ""}`;
+
+      document.getElementById("destacado-precio").textContent = `$${Number(prod.precio || 0).toFixed(2)}`;
+
+      const btnWish = document.getElementById("destacado-btn-wishlist");
+      btnWish.innerHTML = `<i class="bi ${enWishlist ? "bi-heart-fill" : "bi-heart"}"></i>`;
+      btnWish.className = enWishlist ? "btn btn-danger btn-sm" : "btn btn-outline-danger btn-sm";
+
+      const btnAdd = document.getElementById("destacado-btn-carrito");
+      btnAdd.disabled = agotado;
+      btnAdd.innerHTML = agotado
+        ? '<i class="bi bi-x-circle me-1"></i>Sin stock'
+        : '<i class="bi bi-cart-plus me-1"></i>Añadir al carrito';
+
+      const dotsWrap = document.getElementById("destacado-dots");
+      dotsWrap.innerHTML = lista.slice(0, 10).map((_, idx) => `
+        <button type="button" class="steam-dot ${idx === indiceDestacado ? "active" : ""}" onclick="irADestacado(${idx})" aria-label="Destacado ${idx + 1}"></button>
+      `).join("");
+    }
+
+    function abrirDetalleDestacado() {
+      const lista = obtenerProductosDestacados();
+      const prod = lista[indiceDestacado];
+      if (prod) abrirModalDetalle(prod.id);
+    }
+
+    function toggleWishlistDestacado() {
+      const lista = obtenerProductosDestacados();
+      const prod = lista[indiceDestacado];
+      if (prod) toggleWishlist(prod.id);
+    }
+
+    function agregarDestacadoAlCarrito() {
+      const lista = obtenerProductosDestacados();
+      const prod = lista[indiceDestacado];
+      if (prod) agregarProductoCantidadAlCarrito(prod.id, 1);
+    }
+
+    function actualizarBotonWishlistModal(productoId) {
+      const btn = document.getElementById("modal-btn-wishlist");
+      const activo = estaEnWishlist(productoId);
+      btn.className = activo ? "btn btn-danger btn-sm" : "btn btn-outline-danger btn-sm";
+      btn.innerHTML = `<i class="bi ${activo ? "bi-heart-fill" : "bi-heart"} me-1"></i><span>${activo ? "En deseados" : "Lista de deseados"}</span>`;
+    }
+
+    function abrirModalDetalle(productoId) {
+      const prod = todosLosProductos.find((p) => p.id === productoId);
+      if (!prod) return;
+      productoModalActual = prod;
+
+      const stock = Number(prod.stock_actual || 0);
+      const agotado = stock <= 0;
+
+      document.getElementById("modal-juego-titulo").textContent = prod.nombre || "Detalle del Juego";
+      document.getElementById("modal-juego-nombre").textContent = prod.nombre || "";
+      document.getElementById("modal-juego-categoria").textContent = obtenerNombreCategoria(prod);
+      document.getElementById("modal-juego-formato").textContent = obtenerFormatoProducto(prod);
+      document.getElementById("modal-juego-descripcion").textContent =
+        prod.descripcion && prod.descripcion.trim()
+          ? prod.descripcion
+          : "Activación digital oficial para comunidad estudiantil ULEAM";
+
+      const coverEl = document.getElementById("modal-juego-cover");
+      coverEl.innerHTML = prod.imagen_url
+        ? `<img src="${escaparHtml(prod.imagen_url)}" alt="${escaparHtml(prod.nombre)}" class="w-100" style="max-height: 300px; object-fit: cover;" />`
+        : `<div class="d-flex flex-column align-items-center justify-content-center py-5">
+             <i class="bi bi-controller" style="font-size: 3.5rem; color: var(--steam-blue);"></i>
+             <span class="text-muted small mt-2">Sin portada</span>
+           </div>`;
+
+      const stockEl = document.getElementById("modal-juego-stock");
+      stockEl.textContent = agotado ? "Agotado" : `Stock disponible: ${stock}`;
+      stockEl.className = `game-stock-badge ${agotado ? "text-danger border-danger" : ""}`;
+
+      document.getElementById("modal-juego-precio").textContent = `$${Number(prod.precio || 0).toFixed(2)}`;
+
+      const inputCant = document.getElementById("modal-juego-cantidad");
+      inputCant.value = 1;
+      inputCant.min = 1;
+      inputCant.max = agotado ? 1 : stock;
+      inputCant.disabled = agotado;
+
+      const btnAgregar = document.getElementById("modal-btn-agregar");
+      btnAgregar.disabled = agotado;
+      btnAgregar.innerHTML = agotado
+        ? '<i class="bi bi-x-circle me-1"></i>Sin stock'
+        : '<i class="bi bi-cart-plus me-1"></i>Añadir al carrito';
+
+      actualizarBotonWishlistModal(prod.id);
+
+      if (!modalDetalleInstancia) {
+        modalDetalleInstancia = new bootstrap.Modal(document.getElementById("modalDetalleJuego"));
+      }
+      modalDetalleInstancia.show();
+    }
+
+    function toggleWishlistModal() {
+      if (productoModalActual) toggleWishlist(productoModalActual.id);
+    }
+
+    function agregarDesdeModal() {
+      if (!productoModalActual) return;
+      const cant = parseInt(document.getElementById("modal-juego-cantidad").value || "1", 10);
+      if (agregarProductoCantidadAlCarrito(productoModalActual.id, cant)) {
+        modalDetalleInstancia?.hide();
+      }
+    }
+
     function renderizarProductos() {
       const texto = document.getElementById("filtro-busqueda").value.trim().toLowerCase();
       const categoriaSeleccionada = document.getElementById("filtro-categoria").value;
+      const wishlist = obtenerWishlist();
 
       const filtrados = todosLosProductos.filter((prod) => {
         const nombre = (prod.nombre || "").toLowerCase();
@@ -170,7 +587,19 @@
           prod.categoria_id === categoriaSeleccionada ||
           prod.categoria === categoriaSeleccionada ||
           obtenerNombreCategoria(prod) === mapaCategorias[categoriaSeleccionada];
-        return coincideTexto && coincideCategoria;
+
+        let coincidePestana = true;
+        if (pestanaActiva === "juegos") {
+          coincidePestana = !esTarjetaRegalo(prod);
+        } else if (pestanaActiva === "tarjetas") {
+          coincidePestana = esTarjetaRegalo(prod);
+        } else if (pestanaActiva === "ultimas") {
+          coincidePestana = Number(prod.stock_actual || 0) <= 5;
+        } else if (pestanaActiva === "deseados") {
+          coincidePestana = wishlist.includes(prod.id);
+        }
+
+        return coincideTexto && coincideCategoria && coincidePestana;
       });
 
       const contenedor = document.getElementById("contenedor-productos");
@@ -190,11 +619,14 @@
         const stock = Number(prod.stock_actual || 0);
         const precio = Number(prod.precio || 0).toFixed(2);
         const categoriaNombre = obtenerNombreCategoria(prod);
+        const formato = obtenerFormatoProducto(prod);
         const agotado = stock <= 0;
+        const enWishlist = wishlist.includes(prod.id);
+
         const imagenHtml = prod.imagen_url
-          ? `<img src="${escaparHtml(prod.imagen_url)}" alt="${escaparHtml(prod.nombre)}" class="game-card-img" />`
-          : `<div class="game-card-img d-flex flex-column align-items-center justify-content-center" style="background: #0b1120;">
-               <i class="bi bi-controller fs-1" style="color: var(--accent-cyan);"></i>
+          ? `<img src="${escaparHtml(prod.imagen_url)}" alt="${escaparHtml(prod.nombre)}" class="game-card-img" onclick="abrirModalDetalle('${escaparHtml(prod.id)}')" />`
+          : `<div class="game-card-img d-flex flex-column align-items-center justify-content-center" style="background: var(--steam-panel-dark);" onclick="abrirModalDetalle('${escaparHtml(prod.id)}')">
+               <i class="bi bi-controller fs-1" style="color: var(--steam-blue);"></i>
                <span class="text-muted small mt-1">Sin portada</span>
              </div>`;
 
@@ -202,6 +634,14 @@
           <div class="col-12 col-sm-6 col-lg-4 col-xl-3">
             <article class="game-card">
               <div class="game-card-img-wrapper">
+                <button
+                  type="button"
+                  class="btn-wishlist ${enWishlist ? "active" : ""}"
+                  onclick="toggleWishlist('${escaparHtml(prod.id)}', event)"
+                  title="${enWishlist ? "Quitar de deseados" : "Agregar a deseados"}"
+                >
+                  <i class="bi ${enWishlist ? "bi-heart-fill" : "bi-heart"}"></i>
+                </button>
                 ${imagenHtml}
               </div>
               <div class="game-card-body">
@@ -212,13 +652,20 @@
                   </span>
                 </div>
 
-                <h3 class="game-card-title">${escaparHtml(prod.nombre)}</h3>
-                ${prod.descripcion ? `<p class="text-muted small mb-3">${escaparHtml(prod.descripcion)}</p>` : `<div class="mb-3"></div>`}
+                <h3 class="game-card-title" onclick="abrirModalDetalle('${escaparHtml(prod.id)}')">
+                  ${escaparHtml(prod.nombre)}
+                </h3>
+
+                <div class="small text-muted mb-3">
+                  <i class="bi ${esTarjetaRegalo(prod) ? "bi-gift" : "bi-steam"} me-1"></i>${escaparHtml(formato)}
+                </div>
 
                 <div class="mt-auto">
                   <div class="d-flex justify-content-between align-items-center mb-3">
                     <span class="game-price">$${precio}</span>
-                    ${prod.unidad ? `<span class="text-muted small">${escaparHtml(prod.unidad)}</span>` : ""}
+                    <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none" onclick="abrirModalDetalle('${escaparHtml(prod.id)}')">
+                      Ver ficha <i class="bi bi-chevron-right"></i>
+                    </button>
                   </div>
 
                   <div class="d-flex gap-2 align-items-center">
@@ -226,7 +673,7 @@
                       type="number"
                       id="qty-${escaparHtml(prod.id)}"
                       class="form-control form-control-sm text-center"
-                      style="width: 72px;"
+                      style="width: 68px;"
                       min="1"
                       max="${agotado ? 1 : stock}"
                       value="1"
@@ -234,11 +681,11 @@
                     />
                     <button
                       type="button"
-                      class="btn btn-primary btn-sm flex-grow-1"
+                      class="btn btn-steam-green btn-sm flex-grow-1"
                       onclick="agregarAlCarrito('${escaparHtml(prod.id)}')"
                       ${agotado ? "disabled" : ""}
                     >
-                      <i class="bi bi-cart-plus me-1"></i>${agotado ? "Sin stock" : "Agregar al carrito"}
+                      <i class="bi bi-cart-plus me-1"></i>${agotado ? "Sin stock" : "Añadir al carrito"}
                     </button>
                   </div>
                 </div>
@@ -249,22 +696,19 @@
       }).join("");
     }
 
-    function agregarAlCarrito(productoId) {
+    function agregarProductoCantidadAlCarrito(productoId, cantidadSolicitada) {
       const prod = todosLosProductos.find((p) => p.id === productoId);
-      if (!prod) return;
+      if (!prod) return false;
 
       const stockMax = Number(prod.stock_actual || 0);
       if (stockMax <= 0) {
         mostrarToast("Este producto está agotado.", "warning");
-        return;
+        return false;
       }
-
-      const inputQty = document.getElementById(`qty-${productoId}`);
-      const cantidadSolicitada = parseInt(inputQty ? inputQty.value : "1", 10);
 
       if (isNaN(cantidadSolicitada) || cantidadSolicitada < 1) {
         mostrarToast("Ingresa una cantidad válida (mínimo 1).", "warning");
-        return;
+        return false;
       }
 
       const carrito = obtenerCarrito();
@@ -277,7 +721,7 @@
           `No puedes superar el stock disponible (${stockMax}). Ya tienes ${cantidadActualEnCarrito} en tu carrito.`,
           "warning"
         );
-        return;
+        return false;
       }
 
       if (indiceExistente >= 0) {
@@ -288,7 +732,7 @@
           producto_id: prod.id,
           nombre_producto: prod.nombre || "Producto",
           precio_unitario: Number(prod.precio || 0),
-          unidad: prod.unidad || "Clave Steam",
+          unidad: obtenerFormatoProducto(prod),
           imagen_url: prod.imagen_url || null,
           stock_max: stockMax,
           cantidad: cantidadSolicitada
@@ -296,14 +740,24 @@
       }
 
       guardarCarrito(carrito);
-      if (inputQty) inputQty.value = 1;
-      mostrarToast(`"${prod.nombre}" agregado al carrito (${cantidadSolicitada}).`, "success");
+      mostrarToast(`"${prod.nombre}" añadido al carrito (${cantidadSolicitada}).`, "success");
+      return true;
+    }
+
+    function agregarAlCarrito(productoId) {
+      const inputQty = document.getElementById(`qty-${productoId}`);
+      const cantidadSolicitada = parseInt(inputQty ? inputQty.value : "1", 10);
+      if (agregarProductoCantidadAlCarrito(productoId, cantidadSolicitada) && inputQty) {
+        inputQty.value = 1;
+      }
     }
 
     async function iniciarPagina(usuario) {
       actualizarBadgeCarrito();
+      actualizarBadgeWishlist();
 
       const estadoCarga = document.getElementById("estado-carga");
+      const contenidoTienda = document.getElementById("contenido-tienda");
       const selectCategoria = document.getElementById("filtro-categoria");
       const inputBusqueda = document.getElementById("filtro-busqueda");
 
@@ -324,6 +778,8 @@
 
         todosLosProductos = productos;
         estadoCarga.classList.add("d-none");
+        contenidoTienda.classList.remove("d-none");
+        renderizarDestacado();
         renderizarProductos();
       } catch (error) {
         estadoCarga.innerHTML = `
