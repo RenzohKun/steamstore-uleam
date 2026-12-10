@@ -74,12 +74,20 @@
             <input type="hidden" id="prod-imagen-actual" />
 
             <div class="mb-3">
-              <label for="prod-nombre" class="form-label small fw-semibold">Nombre del juego / producto</label>
-              <input type="text" id="prod-nombre" class="form-control" placeholder="Ej. Elden Ring Steam Key" required />
+              <label for="prod-unidad" class="form-label small fw-semibold">¿Qué deseas agregar?</label>
+              <select id="prod-unidad" class="form-select" required>
+                <option value="Juego">Juego</option>
+                <option value="Tarjeta de regalo">Tarjeta de regalo</option>
+              </select>
             </div>
 
             <div class="mb-3">
-              <label for="prod-categoria" class="form-label small fw-semibold">Categoría</label>
+              <label for="prod-nombre" id="label-prod-nombre" class="form-label small fw-semibold">Nombre del Juego</label>
+              <input type="text" id="prod-nombre" class="form-control" placeholder="Ej. Elden Ring Steam Key" required />
+            </div>
+
+            <div id="grupo-categoria-juego" class="mb-3">
+              <label for="prod-categoria" class="form-label small fw-semibold">Categoría / Género</label>
               <select id="prod-categoria" class="form-select" required></select>
             </div>
 
@@ -112,14 +120,6 @@
                   required
                 />
               </div>
-            </div>
-
-            <div class="mb-3">
-              <label for="prod-unidad" class="form-label small fw-semibold">Tipo (Juego o Tarjeta de regalo)</label>
-              <select id="prod-unidad" class="form-select" required>
-                <option value="Juego">Juego</option>
-                <option value="Tarjeta de regalo">Tarjeta de regalo</option>
-              </select>
             </div>
 
             <div class="mb-3">
@@ -205,9 +205,35 @@
     }
 
     function obtenerNombreCategoria(prod) {
+      if (prod.unidad === "Tarjeta de regalo" || prod.categoria_id === "tarjeta_regalo") {
+        return "Tarjeta de Regalo";
+      }
       if (prod.categoria_nombre) return prod.categoria_nombre;
       const cat = categoriasCache.find((c) => c.id === prod.categoria_id);
       return cat ? cat.nombre : (prod.categoria || "Sin categoría");
+    }
+
+    function actualizarTipoFormulario() {
+      const unidad = document.getElementById("prod-unidad").value;
+      const grupoCategoria = document.getElementById("grupo-categoria-juego");
+      const selectCategoria = document.getElementById("prod-categoria");
+      const labelNombre = document.getElementById("label-prod-nombre");
+      const inputNombre = document.getElementById("prod-nombre");
+      const inputDescripcion = document.getElementById("prod-descripcion");
+
+      if (unidad === "Tarjeta de regalo") {
+        grupoCategoria.style.display = "none";
+        selectCategoria.removeAttribute("required");
+        labelNombre.textContent = "Nombre de la Tarjeta de Regalo";
+        inputNombre.placeholder = "Ej. Steam Wallet $10 USD";
+        inputDescripcion.placeholder = "Ej. Código digital de saldo Steam región global";
+      } else {
+        grupoCategoria.style.display = "block";
+        selectCategoria.setAttribute("required", "required");
+        labelNombre.textContent = "Nombre del Juego";
+        inputNombre.placeholder = "Ej. Elden Ring Steam Key";
+        inputDescripcion.placeholder = "Región Global, activación inmediata...";
+      }
     }
 
     function limpiarFormulario() {
@@ -220,6 +246,7 @@
       document.getElementById("btn-cancelar-edit").classList.add("d-none");
       document.getElementById("titulo-form").innerHTML =
         '<i class="bi bi-plus-circle me-2" style="color: var(--accent-cyan);"></i>Nuevo Juego / Producto';
+      actualizarTipoFormulario();
     }
 
     function editarProducto(id) {
@@ -227,13 +254,18 @@
       if (!p) return;
 
       document.getElementById("prod-id").value = p.id;
+      const unidadNormalizada =
+        p.unidad === "Tarjeta de regalo" || p.unidad === "Gift Card" || p.categoria_id === "tarjeta_regalo"
+          ? "Tarjeta de regalo"
+          : "Juego";
+      document.getElementById("prod-unidad").value = unidadNormalizada;
+      actualizarTipoFormulario();
+
       document.getElementById("prod-nombre").value = p.nombre || "";
-      document.getElementById("prod-categoria").value = p.categoria_id || "";
+      document.getElementById("prod-categoria").value =
+        unidadNormalizada === "Tarjeta de regalo" ? "" : (p.categoria_id || "");
       document.getElementById("prod-precio").value = Number(p.precio || 0);
       document.getElementById("prod-stock").value = Number(p.stock_actual || 0);
-      const unidadNormalizada =
-        p.unidad === "Tarjeta de regalo" || p.unidad === "Gift Card" ? "Tarjeta de regalo" : "Juego";
-      document.getElementById("prod-unidad").value = unidadNormalizada;
       document.getElementById("prod-descripcion").value = p.descripcion || "";
       document.getElementById("prod-activo").checked = p.activo !== false;
       document.getElementById("prod-imagen").value = "";
@@ -287,6 +319,11 @@
                <i class="bi bi-controller" style="color: var(--accent-cyan);"></i>
              </div>`;
 
+        const esTarjeta = p.unidad === "Tarjeta de regalo" || p.categoria_id === "tarjeta_regalo";
+        const celdaCategoria = esTarjeta
+          ? `<span class="badge bg-indigo"><i class="bi bi-gift me-1"></i>Tarjeta de Regalo</span>`
+          : escaparHtml(obtenerNombreCategoria(p));
+
         return `
           <tr>
             <td>
@@ -294,11 +331,11 @@
                 ${thumb}
                 <div>
                   <div class="fw-semibold">${escaparHtml(p.nombre)}</div>
-                  <div class="text-muted small">${escaparHtml(p.unidad || "Clave Steam")}</div>
+                  <div class="text-muted small">${escaparHtml(p.unidad || "Juego")}</div>
                 </div>
               </div>
             </td>
-            <td class="small">${escaparHtml(obtenerNombreCategoria(p))}</td>
+            <td class="small">${celdaCategoria}</td>
             <td class="text-end fw-semibold" style="color: var(--accent-emerald);">$${Number(p.precio || 0).toFixed(2)}</td>
             <td class="text-center">${alertaStock}</td>
             <td class="text-center">
@@ -328,19 +365,19 @@
       e.preventDefault();
 
       const id = document.getElementById("prod-id").value || null;
+      const unidad = document.getElementById("prod-unidad").value.trim();
       const nombre = document.getElementById("prod-nombre").value.trim();
-      const categoria_id = document.getElementById("prod-categoria").value;
+      const categoriaSeleccionada = document.getElementById("prod-categoria").value;
       const precioRaw = document.getElementById("prod-precio").value.trim();
       const stockRaw = document.getElementById("prod-stock").value.trim();
       const precio = precioRaw === "" ? NaN : Number(precioRaw);
       const stock_actual = stockRaw === "" ? NaN : Number(stockRaw);
-      const unidad = document.getElementById("prod-unidad").value.trim();
       const descripcion = document.getElementById("prod-descripcion").value.trim();
       const activo = document.getElementById("prod-activo").checked;
       const archivo = document.getElementById("prod-imagen").files[0] || null;
       let imagen_url = document.getElementById("prod-imagen-actual").value || null;
 
-      if (!nombre || !categoria_id || !unidad) {
+      if (!nombre || !unidad || (unidad === "Juego" && !categoriaSeleccionada)) {
         mostrarToast("Completa todos los campos obligatorios del producto.", "warning");
         return;
       }
@@ -355,7 +392,14 @@
         return;
       }
 
-      const catObj = categoriasCache.find((c) => c.id === categoria_id);
+      let categoria_id = "tarjeta_regalo";
+      let categoria_nombre = "Tarjeta de Regalo";
+      if (unidad === "Juego") {
+        const catObj = categoriasCache.find((c) => c.id === categoriaSeleccionada);
+        categoria_id = categoriaSeleccionada;
+        categoria_nombre = catObj ? catObj.nombre : "";
+      }
+
       const btn = document.getElementById("btn-guardar-prod");
       btn.disabled = true;
       btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Guardando...';
@@ -368,7 +412,7 @@
         await guardarProducto(id, {
           nombre,
           categoria_id,
-          categoria_nombre: catObj ? catObj.nombre : "",
+          categoria_nombre,
           precio: Number(precio.toFixed(2)),
           stock_actual,
           unidad,
@@ -388,7 +432,10 @@
       }
     });
 
+    document.getElementById("prod-unidad").addEventListener("change", actualizarTipoFormulario);
+
     async function iniciarPagina(usuario) {
+      actualizarTipoFormulario();
       try {
         categoriasCache = await listarCategorias(false);
         const selectCat = document.getElementById("prod-categoria");
