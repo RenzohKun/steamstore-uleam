@@ -86,11 +86,31 @@
             <div class="row g-2 mb-3">
               <div class="col-6">
                 <label for="prod-precio" class="form-label small fw-semibold">Precio USD</label>
-                <input type="number" id="prod-precio" class="form-control" step="0.01" min="0" placeholder="19.99" required />
+                <input
+                  type="number"
+                  id="prod-precio"
+                  class="form-control"
+                  step="0.01"
+                  min="1"
+                  max="100"
+                  placeholder="19.99"
+                  onkeydown="if(['-','+','e','E'].includes(event.key)) event.preventDefault();"
+                  required
+                />
               </div>
               <div class="col-6">
                 <label for="prod-stock" class="form-label small fw-semibold">Stock actual</label>
-                <input type="number" id="prod-stock" class="form-control" step="1" min="0" placeholder="10" required />
+                <input
+                  type="number"
+                  id="prod-stock"
+                  class="form-control"
+                  step="1"
+                  min="1"
+                  max="100"
+                  placeholder="10"
+                  onkeydown="if(['-','+','.',',','e','E'].includes(event.key)) event.preventDefault();"
+                  required
+                />
               </div>
             </div>
 
@@ -237,7 +257,7 @@
       if (!p) return;
       const nuevoEstado = !(p.activo !== false);
       try {
-        await guardarProducto(id, { activo: nuevoEstado });
+        await db.collection("productos").doc(id).update({ activo: nuevoEstado });
         mostrarToast(`Producto ${nuevoEstado ? "activado" : "desactivado"}.`, "success");
         await cargarProductos();
       } catch (error) {
@@ -310,16 +330,28 @@
       const id = document.getElementById("prod-id").value || null;
       const nombre = document.getElementById("prod-nombre").value.trim();
       const categoria_id = document.getElementById("prod-categoria").value;
-      const precio = parseFloat(document.getElementById("prod-precio").value);
-      const stock_actual = parseInt(document.getElementById("prod-stock").value, 10);
+      const precioRaw = document.getElementById("prod-precio").value.trim();
+      const stockRaw = document.getElementById("prod-stock").value.trim();
+      const precio = precioRaw === "" ? NaN : Number(precioRaw);
+      const stock_actual = stockRaw === "" ? NaN : Number(stockRaw);
       const unidad = document.getElementById("prod-unidad").value.trim();
       const descripcion = document.getElementById("prod-descripcion").value.trim();
       const activo = document.getElementById("prod-activo").checked;
       const archivo = document.getElementById("prod-imagen").files[0] || null;
       let imagen_url = document.getElementById("prod-imagen-actual").value || null;
 
-      if (!nombre || !categoria_id || isNaN(precio) || isNaN(stock_actual) || !unidad) {
+      if (!nombre || !categoria_id || !unidad) {
         mostrarToast("Completa todos los campos obligatorios del producto.", "warning");
+        return;
+      }
+
+      if (isNaN(precio) || precio < 1 || precio > 100) {
+        mostrarToast("El precio debe estar entre $1.00 y $100.00", "danger");
+        return;
+      }
+
+      if (!Number.isInteger(stock_actual) || stock_actual < 1 || stock_actual > 100) {
+        mostrarToast("El stock debe ser un número entero entre 1 y 100", "danger");
         return;
       }
 

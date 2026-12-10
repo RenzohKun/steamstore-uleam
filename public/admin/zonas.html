@@ -78,8 +78,18 @@
 
             <div class="mb-3">
               <label for="zona-tarifa" class="form-label small fw-semibold">Tarifa USD</label>
-              <input type="number" id="zona-tarifa" class="form-control" step="0.01" min="0" placeholder="0.00" required />
-              <div class="form-text">Usa 0.00 para entregas digitales sin costo.</div>
+              <input
+                type="number"
+                id="zona-tarifa"
+                class="form-control"
+                step="0.01"
+                min="0"
+                max="100"
+                placeholder="0.00"
+                onkeydown="if(['-','+','e','E'].includes(event.key)) event.preventDefault();"
+                required
+              />
+              <div class="form-text">Usa 0.00 para entregas digitales sin costo (máximo $100.00).</div>
             </div>
 
             <div class="form-check form-switch mb-4">
@@ -217,11 +227,17 @@
       e.preventDefault();
       const id = document.getElementById("zona-id").value || null;
       const nombre = document.getElementById("zona-nombre").value.trim();
-      const tarifa = parseFloat(document.getElementById("zona-tarifa").value);
+      const tarifaRaw = document.getElementById("zona-tarifa").value.trim();
+      const tarifa = tarifaRaw === "" ? NaN : Number(tarifaRaw);
       const activo = document.getElementById("zona-activo").checked;
 
-      if (!nombre || isNaN(tarifa) || tarifa < 0) {
-        mostrarToast("Ingresa un nombre válido y una tarifa mayor o igual a 0.", "warning");
+      if (!nombre) {
+        mostrarToast("Ingresa un nombre válido para la zona.", "warning");
+        return;
+      }
+
+      if (isNaN(tarifa) || tarifa < 0 || tarifa > 100) {
+        mostrarToast("La tarifa debe estar entre $0.00 y $100.00.", "danger");
         return;
       }
 

@@ -104,6 +104,15 @@ async function listarProductos(soloActivos = true) {
 }
 
 async function guardarProducto(id, datos) {
+  const precio = Number(datos.precio);
+  const stock = Number(datos.stock_actual);
+  if (
+    isNaN(precio) || precio < 1 || precio > 100 ||
+    !Number.isInteger(stock) || stock < 1 || stock > 100
+  ) {
+    throw new Error("Precio y stock deben estar entre 1 y 100.");
+  }
+
   if (id) {
     await db.collection("productos").doc(id).update(datos);
   } else {

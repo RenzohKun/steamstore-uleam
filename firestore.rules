@@ -21,10 +21,15 @@ service cloud.firestore {
       allow delete: if esAdmin();
     }
 
-    match /productos/{docId} {
+    match /productos/{productoId} {
       allow read: if estaAutenticado();
-      allow create, delete: if esAdmin();
-      allow update: if estaAutenticado();
+      allow create: if esAdmin()
+        && request.resource.data.precio >= 1 && request.resource.data.precio <= 100
+        && request.resource.data.stock_actual >= 1 && request.resource.data.stock_actual <= 100;
+      allow update: if estaAutenticado()
+        && request.resource.data.precio >= 1 && request.resource.data.precio <= 100
+        && request.resource.data.stock_actual >= 0 && request.resource.data.stock_actual <= 100;
+      allow delete: if esAdmin();
     }
 
     match /categorias/{docId} {
